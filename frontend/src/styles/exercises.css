@@ -1,0 +1,649 @@
+/* The teacher's live room during the exercises. Its question: who needs me right now?
+   The queues come first, side by side: help (the oldest request open) and feedback to approve. Under
+   them, the students' tiles with a rail beside them: the terms the class asked about, or the one
+   student the teacher opened. Work to do sits on tonal panels; the room itself sits on the page.
+   Every value resolves to a token in tokens.css (see DESIGN.md).
+
+   Grid at 1440: the canvas is 1440 − 2 × 24 = 1392. Twelve columns and eleven gaps of 16:
+   12 × 102.67 + 11 × 16 = 1392. Every band splits 8 | 4 on the same line: help, the tiles and the
+   heat map in 8 (928: four tiles of 220), feedback, the rail and the questions in 4 (448).
+   928 + 16 + 448 = 1392. */
+
+.ex-room {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+/* ---- the queues ---------------------------------------------------------------------- */
+
+/* The two queues share a bottom edge: on tonal panels the shorter one's spare height reads as its own
+   ground, not as a hole in the page. */
+.ex-queues {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--gap);
+  align-items: stretch;
+}
+.ex-help {
+  grid-column: span 8;
+}
+.ex-feedback {
+  grid-column: span 4;
+}
+
+.ex-queue {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.ex-queue-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+/* What just happened ("Reply sent to …"), in the head so the list never jumps. */
+.ex-flash {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--positive);
+  font-size: var(--fs-body);
+  font-weight: 500;
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ex-queue-empty {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-4) var(--pad) var(--pad);
+}
+.ex-queue-empty > .empty {
+  flex: 1;
+  display: grid;
+  place-items: center;
+}
+/* The list takes the panel's spare height, so "Show all" sits on the panel's foot. */
+.ex-queue > .ex-list {
+  flex: 1;
+  padding-top: var(--space-2);
+}
+/* "Show all", hidden answers. */
+.ex-queue-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--pad);
+  border-top: 1px solid var(--rule);
+}
+.ex-queue-foot .btn-ghost {
+  margin-left: calc(-1 * var(--space-3));
+}
+.ex-foot-note {
+  margin-left: auto;
+  color: var(--muted);
+}
+
+/* Rows: one line of who or what, one line of context. The row is the button that opens it. */
+.ex-list > li + li,
+.ex-groups > li + li {
+  border-top: 1px solid var(--rule);
+}
+.ex-item-heading {
+  margin: 0;
+  font-size: var(--fs-body);
+  font-weight: 400;
+}
+.ex-row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  width: 100%;
+  min-height: var(--row-height);
+  padding: var(--space-3) var(--pad);
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  transition: background-color var(--motion-fast) var(--ease);
+}
+.ex-row:hover {
+  background: var(--raised);
+}
+.ex-list > li:last-child .ex-row:hover {
+  border-radius: 0 0 var(--radius-panel) var(--radius-panel);
+}
+.ex-row:focus-visible {
+  outline-offset: calc(-1 * var(--space-1));
+}
+.ex-row-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-width: 0;
+}
+.ex-row-name {
+  font-weight: 600;
+  font-size: var(--fs-read);
+}
+.ex-row-label {
+  min-width: 0;
+}
+.ex-row-meta {
+  flex: none;
+  font-size: var(--fs-small);
+  color: var(--muted);
+}
+/* Words the teacher wrote and hasn't sent, on a closed request. */
+.ex-row-meta.ex-unsent {
+  color: var(--text);
+  font-weight: 500;
+}
+.ex-row-sub {
+  overflow: hidden;
+  color: var(--muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The open item: the request being answered reads first, its name a step up. */
+.ex-item.is-open > .ex-item-heading .ex-row {
+  padding-bottom: var(--space-2);
+}
+.ex-help .ex-item.is-open .ex-row-name {
+  font-size: var(--fs-lead);
+  font-weight: 500;
+  line-height: 1.3;
+}
+.ex-item.is-open .ex-row-meta {
+  color: var(--text);
+}
+.ex-item-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: 0 var(--pad) var(--pad);
+}
+/* The open request: the student's words on the left, the reply beside them. */
+.ex-help-split {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3) var(--space-5);
+  align-items: start;
+}
+.ex-help-words,
+.ex-help-reply {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+/* The student's own words behind a 2px rule; messages to them use ink, theirs use the control grey. */
+.ex-words {
+  margin: 0;
+  padding-left: var(--space-3);
+  border-left: 2px solid var(--control);
+  font-size: var(--fs-read);
+}
+.code-block.ex-code,
+.ex-code-list {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-card);
+  background: var(--board);
+  font-size: var(--fs-body);
+}
+.ex-code-list > li + li {
+  margin-top: var(--space-1);
+  padding-top: var(--space-1);
+  border-top: 1px solid var(--board-rule);
+}
+.ex-code-list .code-block {
+  font-size: var(--fs-body);
+}
+
+/* Feedback: a question, then its drafted groups. */
+.ex-feedback .ex-list > li + li {
+  border-top-color: var(--rule);
+}
+.ex-question-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-3) var(--pad) var(--space-1);
+}
+.ex-question-name {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0 var(--space-2);
+  min-width: 0;
+}
+.ex-question-title {
+  font-size: var(--fs-ui);
+  font-weight: 600;
+}
+.ex-question-type {
+  font-size: var(--fs-small);
+  color: var(--muted);
+}
+.ex-question-act {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--muted);
+}
+.ex-question-error {
+  margin: 0 var(--pad) var(--space-2);
+}
+.ex-groups {
+  padding-bottom: var(--space-2);
+}
+.ex-group .ex-row {
+  min-height: 0;
+  padding-top: var(--space-2);
+  padding-bottom: var(--space-2);
+}
+.ex-reason {
+  color: var(--muted);
+}
+.ex-examples {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-left: var(--space-3);
+  border-left: 2px solid var(--control);
+}
+.ex-examples li {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+}
+
+/* Terms: reference, not work, so on the ground; it stays in view while the tiles scroll. */
+.ex-terms {
+  grid-column: span 4;
+  position: sticky;
+  top: calc(var(--topbar-offset, var(--topbar-height)) + var(--gap));
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.ex-terms-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: calc(var(--space-6) + var(--space-4));
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--border);
+}
+.ex-terms-head h2 {
+  font-size: var(--fs-lead);
+  font-weight: 500;
+}
+.ex-terms-unit {
+  font-size: var(--fs-small);
+  color: var(--muted);
+}
+.ex-term-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: calc(var(--space-6) + var(--space-1));
+  border-bottom: 1px solid var(--rule);
+}
+.ex-terms > .empty {
+  margin-top: var(--space-3);
+}
+
+/* ---- the students -------------------------------------------------------------------- */
+
+.ex-band {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--gap);
+  align-items: start;
+}
+.ex-students {
+  grid-column: span 8;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+/* The same height as the rail's head beside it, so both headings sit on one line. */
+.ex-band-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+  min-height: calc(var(--space-6) + var(--space-4));
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--border);
+}
+.ex-band-head h2 {
+  font-size: var(--fs-lead);
+  font-weight: 500;
+}
+/* The room in one line after the heading, on its right edge: the done share with its meter first, then the
+   counts, each figure in ink and its noun in grey. */
+.ex-figs {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+  margin-left: auto;
+  color: var(--muted);
+  font-size: var(--fs-body);
+}
+.ex-fig {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-1);
+  white-space: nowrap;
+}
+.ex-fig:first-child {
+  align-items: center;
+  gap: var(--space-3);
+}
+.ex-fig-n {
+  color: var(--text);
+  font-size: var(--fs-read);
+  font-weight: 600;
+}
+.ex-done-meter {
+  width: calc(var(--space-7) * 1.5);
+  height: var(--space-2);
+}
+
+.ex-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(calc(var(--space-7) * 3), 1fr));
+  gap: var(--gap);
+}
+.ex-tiles > li {
+  display: flex;
+}
+/* A tonal surface per student, no edge at rest; the status is the pill's word, and an edge says it
+   again only when the teacher is needed (Needs you) or the student is stuck. */
+.ex-tile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  width: 100%;
+  padding: var(--space-4);
+  border: 0;
+  border-radius: var(--radius-card);
+  background: var(--panel);
+  color: var(--text);
+  text-align: left;
+  transition:
+    border-color var(--motion-fast) var(--ease),
+    background-color var(--motion-fast) var(--ease);
+}
+.ex-tile:hover {
+  background: var(--raised);
+}
+.ex-tile:hover .ex-tile-name {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.ex-tile-needs_you,
+.ex-tile-needs_you:hover {
+  padding: calc(var(--space-4) - 2px);
+  border: 2px solid var(--signal);
+  background: var(--surface);
+}
+.ex-tile-stuck,
+.ex-tile-stuck:hover {
+  padding: calc(var(--space-4) - 2px);
+  border: 2px solid var(--text);
+  background: var(--raised);
+}
+/* Selected: the grey step and an ink outline, so it never reads as a hover. */
+.ex-tile[aria-pressed="true"] {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+  background: var(--raised);
+}
+.ex-tile-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+  margin-bottom: var(--space-1);
+}
+.ex-tile-name {
+  font-weight: 600;
+}
+.ex-tile-task {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ex-tile-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 var(--space-2);
+  font-size: var(--fs-small);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.ex-tile-meta > span {
+  white-space: nowrap;
+}
+.ex-tile-done .ex-tile-task,
+.ex-tile-idle .ex-tile-task {
+  color: var(--muted);
+}
+
+/* ---- one student, beside the tiles -------------------------------------------------------- */
+
+.ex-student {
+  grid-column: span 4;
+  position: sticky;
+  top: calc(var(--topbar-offset, var(--topbar-height)) + var(--gap));
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - var(--topbar-offset, var(--topbar-height)) - 2 * var(--gap));
+  min-width: 0;
+  overflow-y: auto;
+}
+.ex-student .panel-head h2 {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* The heading takes the focus when the panel opens (it isn't in the tab order). */
+.ex-student .panel-head h2:focus:not(:focus-visible) {
+  outline: none;
+}
+.ex-student .panel-head .btn-ghost {
+  margin-right: calc(-1 * var(--space-2));
+}
+.ex-student .state {
+  min-height: calc(var(--space-7) * 2);
+}
+.ex-student-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--pad) var(--pad);
+}
+.ex-student-now {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.ex-student-sub {
+  color: var(--muted);
+}
+.ex-student-summary {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+/* A message about the student: a 2px ink rule, the source after the text. */
+.ex-summary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-left: var(--space-3);
+  border-left: 2px solid var(--text);
+}
+.ex-summary-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding-left: var(--space-4);
+  list-style: disc;
+}
+.ex-summary-source {
+  color: var(--muted);
+}
+.ex-tasks tr[aria-current="step"] th {
+  padding-left: var(--space-3);
+  border-left: 2px solid var(--text);
+}
+.ex-tasks-status {
+  text-align: right;
+}
+
+/* ---- the questions: where the class is stuck, and where in the code ------------------------ */
+
+/* The heat map in 8 (the band's main element, on the board), the questions in 4 beside it: the same
+   8 | 4 line as the bands above, so the list sits under the rail and the code under the tiles. */
+.ex-heat {
+  grid-column: span 8;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+.ex-heat-head {
+  justify-content: space-between;
+}
+.ex-heat-head h2 {
+  min-width: 0;
+}
+.ex-q-list {
+  grid-column: 9 / span 4;
+  min-width: 0;
+}
+/* No code question to map: the list takes the band. */
+.ex-q-list.ex-q-solo {
+  grid-column: 1 / -1;
+}
+.ex-q-table tbody tr.is-on > * {
+  background: var(--panel);
+}
+.ex-q-table tbody tr.is-on > :first-child {
+  padding-left: var(--space-3);
+}
+/* A code question's title picks its heat map: text that reads as the row's name, a button underneath. */
+.ex-q-pick {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-weight: 500;
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-color: var(--control);
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.ex-q-pick:hover {
+  text-decoration-color: var(--text);
+}
+.ex-q-pick[aria-pressed="true"] {
+  text-decoration: none;
+}
+.ex-q-title {
+  display: block;
+  font-weight: 500;
+}
+/* Stuck is a count of people, in ink at weight, never the signal red (that is "needs you"). */
+.ex-q-stuck {
+  font-weight: 600;
+}
+.ex-heat-board .code-trail {
+  color: var(--chalk);
+}
+
+/* ---- narrower screens --------------------------------------------------------------------- */
+
+@media (max-width: 1099px) {
+  .ex-queues > *,
+  .ex-band > * {
+    grid-column: 1 / -1;
+  }
+  /* Stacked, the list comes first: it picks what the heat map under it shows. */
+  .ex-q-list {
+    order: -1;
+  }
+  /* Stacked, the terms and the students are two sections: the section gap between them. */
+  .ex-band {
+    row-gap: var(--space-6);
+  }
+  .ex-help-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* The terms are a short list: above the tiles, not under all of them (nothing in it takes focus). */
+  .ex-terms {
+    position: static;
+    order: -1;
+  }
+  /* A student open: tiles and the student share the width. */
+  .ex-band:has(> .ex-student) > * {
+    grid-column: span 6;
+  }
+}
+
+/* Phones: one column; a student opens as a sheet over the room, Close returns to the same place. */
+@media (max-width: 640px) {
+  .ex-room {
+    gap: var(--space-5);
+  }
+  .ex-row {
+    padding: var(--space-3) var(--space-4);
+  }
+  .ex-item-body {
+    padding: 0 var(--space-4) var(--space-4);
+  }
+  .ex-question-head {
+    padding-left: var(--space-4);
+    padding-right: var(--space-4);
+  }
+  .ex-queue-foot {
+    padding: var(--space-1) var(--space-4);
+  }
+  .ex-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ex-band:has(> .ex-student) > * {
+    grid-column: 1 / -1;
+  }
+  .ex-student {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    max-height: none;
+    border: 0;
+    border-radius: 0;
+  }
+}

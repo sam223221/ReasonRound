@@ -1,0 +1,1318 @@
+/* Shared by every screen: base, buttons, fields, switch, the mark, the top bar, the board, small parts,
+   the teacher's shell, dialog and tables. Owned by DESIGN.md; a page extends these in its own file and
+   never restyles them.
+   Every value resolves to a token in tokens.css (see DESIGN.md). */
+
+/* ---- base ------------------------------------------------------------------- */
+
+/* Only the digit zero, without its slash, for display numbers (scripts/display_zero.py). */
+@font-face {
+  font-family: "AITA Display Zero";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../assets/fonts/aita-display-zero-400.woff2") format("woff2");
+  unicode-range: U+0030;
+}
+@font-face {
+  font-family: "AITA Display Zero";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("../assets/fonts/aita-display-zero-500.woff2") format("woff2");
+  unicode-range: U+0030;
+}
+@font-face {
+  font-family: "AITA Display Zero";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("../assets/fonts/aita-display-zero-600.woff2") format("woff2");
+  unicode-range: U+0030;
+}
+@font-face {
+  font-family: "AITA Display Zero";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("../assets/fonts/aita-display-zero-700.woff2") format("woff2");
+  unicode-range: U+0030;
+}
+@font-face {
+  font-family: "AITA Display Zero";
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url("../assets/fonts/aita-display-zero-800.woff2") format("woff2");
+  unicode-range: U+0030;
+}
+
+* {
+  box-sizing: border-box;
+}
+html {
+  font-family: var(--font-ui);
+  font-size: var(--fs-read);
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--ground);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+body {
+  margin: 0;
+  min-height: 100vh;
+}
+h1,
+h2,
+h3,
+p,
+ol,
+ul,
+dl,
+dd,
+pre,
+figure {
+  margin: 0;
+}
+ol,
+ul {
+  padding: 0;
+  list-style: none;
+}
+/* App titles: a noun, large and at a medium weight; the weight lives in size, not in boldness. */
+h1 {
+  font-size: var(--fs-title);
+  line-height: 1.1;
+  font-weight: 500;
+  letter-spacing: -0.025em;
+}
+h2 {
+  font-size: var(--fs-lead);
+  line-height: 1.3;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+h3 {
+  font-size: var(--fs-section);
+  line-height: 1.35;
+  font-weight: 600;
+}
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+}
+a {
+  color: inherit;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+code,
+pre,
+kbd,
+.cm-scroller {
+  font-family: var(--font-code);
+  /* Beginners should see <= and != as typed, not as joined symbols. */
+  font-variant-ligatures: none;
+  font-feature-settings: "liga" 0, "calt" 0;
+}
+:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+::selection {
+  background: rgb(var(--heat) / 0.55);
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+.muted {
+  color: var(--muted);
+}
+.small {
+  font-size: var(--fs-body);
+}
+/* Figures: tabular, with the open zero (a slashed zero in a column of counts reads as "Ø"). */
+.num {
+  font-family: var(--font-display-num);
+  font-variant-numeric: tabular-nums;
+}
+.strong {
+  font-weight: 600;
+}
+.nowrap {
+  white-space: nowrap;
+}
+/* Inline code inside prose: a chip of board, so code always looks like code.
+   Scoped to prose elements so it can never reach the lines of a CodeBlock. */
+:is(p, li, dd, td, th, label, h1, h2, h3, figcaption, summary) > code {
+  padding: 0.05em 0.35em;
+  border-radius: var(--radius-chip);
+  background: var(--board);
+  color: var(--chalk);
+  font-size: 0.9em;
+}
+
+/* ---- buttons ---------------------------------------------------------------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--control-height);
+  padding: 0 calc(var(--space-4) + 2px);
+  border: 1px solid transparent;
+  border-radius: var(--radius-button);
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background-color var(--motion-fast) var(--ease),
+    border-color var(--motion-fast) var(--ease),
+    color var(--motion-fast) var(--ease),
+    transform var(--motion-fast) var(--ease);
+}
+.btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+.btn[aria-busy="true"] {
+  cursor: progress;
+  opacity: 1;
+}
+/* The one filled button on a screen, written on the board. */
+.btn-primary {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+.btn-primary:hover:not(:disabled) {
+  background: var(--primary-hover);
+}
+/* Everything else a button does: a grey step, no border. */
+.btn-secondary {
+  background: var(--raised);
+  color: var(--text);
+}
+.btn-secondary:hover:not(:disabled) {
+  background: var(--raised-hover);
+}
+.btn-ghost {
+  padding: 0 var(--space-3);
+  background: transparent;
+  color: var(--text);
+  font-weight: 500;
+}
+.btn-ghost:hover:not(:disabled) {
+  background: var(--raised);
+}
+/* Only for starting something live or answering someone who needs you. */
+.btn-signal {
+  background: var(--signal);
+  color: var(--on-signal);
+}
+.btn-signal:hover:not(:disabled) {
+  background: var(--signal-deep);
+}
+.btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+.link {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* A spinning arc for busy buttons and loading states. Drawn, not an icon. */
+.spinner {
+  width: 1em;
+  height: 1em;
+  flex: none;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---- fields ----------------------------------------------------------------- */
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.field-label {
+  font-size: var(--fs-body);
+  font-weight: 500;
+}
+.input,
+.textarea {
+  width: 100%;
+  min-height: calc(var(--control-height) + 4px);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--control);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  transition: border-color var(--motion-fast) var(--ease);
+}
+.input:hover:not(:focus-visible):not([aria-invalid="true"]):not(:read-only),
+.textarea:hover:not(:focus-visible):not([aria-invalid="true"]):not(:read-only) {
+  border-color: var(--text);
+}
+.textarea {
+  padding: var(--space-3);
+  line-height: 1.5;
+  resize: vertical;
+}
+.input:focus-visible,
+.textarea:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 0;
+  border-color: var(--text);
+}
+/* Errors are not red: red means live / needs you. An error is ink, semibold, behind a thick ink rule,
+   right next to what caused it; the invalid field's border thickens to match. */
+.input[aria-invalid="true"],
+.textarea[aria-invalid="true"] {
+  border: 2px solid var(--text);
+  padding-left: calc(var(--space-3) - 1px);
+}
+.form-error {
+  padding-left: var(--space-3);
+  border-left: 3px solid var(--text);
+  color: var(--text);
+  font-size: var(--fs-body);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+/* ---- switch ----------------------------------------------------------------- */
+
+.switch {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-height);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: var(--fs-body);
+  font-weight: 500;
+  white-space: nowrap;
+}
+.switch-track {
+  position: relative;
+  flex: none;
+  width: 36px;
+  height: 20px;
+  border: 1px solid var(--control);
+  border-radius: 10px;
+  background: var(--surface);
+  transition:
+    background-color var(--motion-fast) var(--ease),
+    border-color var(--motion-fast) var(--ease);
+}
+.switch-knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--control);
+  transition:
+    transform var(--motion) var(--ease),
+    background-color var(--motion-fast) var(--ease);
+}
+.switch[aria-checked="true"] .switch-track {
+  background: var(--primary);
+  border-color: var(--primary);
+}
+.switch[aria-checked="true"] .switch-knob {
+  transform: translateX(16px);
+  background: var(--on-primary);
+}
+.switch[aria-busy="true"] {
+  cursor: progress;
+}
+
+/* ---- the mark: a square of board with the one chalk line the class writes in ---- */
+
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--fs-read);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  white-space: nowrap;
+}
+/* SDU's logo beside the wordmark, unmodified, at the wordmark's height, after a 1px rule. */
+.sdu-logo {
+  display: block;
+  flex: none;
+  box-sizing: content-box;
+  width: auto;
+  height: 16px;
+  padding-left: var(--space-3);
+  border-left: 1px solid var(--border);
+}
+.mark {
+  display: block;
+  flex: none;
+}
+.mark-board {
+  fill: var(--board);
+}
+.mark-code {
+  fill: var(--chalk-muted);
+}
+.mark-gap {
+  fill: var(--gap-chalk);
+}
+
+/* ---- app shell: top bar ------------------------------------------------------- */
+
+.app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+.app-student {
+  --page-width: var(--page-width-student);
+}
+/* The teacher works in a denser tool: 14px body, the same rhythm. */
+.app-teacher {
+  font-size: var(--fs-ui);
+}
+.app-wide {
+  --page-width: var(--page-width-wide);
+}
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  font-size: var(--fs-body);
+}
+.topbar-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+  max-width: var(--page-width);
+  min-height: var(--topbar-height);
+  margin: 0 auto;
+  padding: var(--space-1) var(--space-5);
+}
+.topbar-start,
+.topbar-end {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-width: 0;
+}
+.topbar-end {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  margin-left: auto;
+  gap: var(--space-2);
+}
+.topbar-title {
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.topbar-name {
+  font-weight: 500;
+  white-space: nowrap;
+}
+.topbar-nav {
+  display: flex;
+  align-items: stretch;
+  align-self: stretch;
+  gap: var(--space-4);
+}
+.topbar-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--topbar-height);
+  font-weight: 500;
+  text-decoration: none;
+  color: var(--muted);
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+}
+.topbar-nav a:hover {
+  color: var(--text);
+}
+.topbar-nav a[aria-current="page"] {
+  color: var(--text);
+  border-bottom-color: var(--text);
+}
+/* Ghost buttons carry side padding; pull the last one back so its text meets the column edge. */
+.topbar-end > .btn-ghost:last-child {
+  margin-right: calc(-1 * var(--space-3));
+}
+.topbar .form-error {
+  flex-basis: 100%;
+  text-align: right;
+}
+/* The teacher's bar from a tablet up: its start takes the room the end leaves and wraps inside it, so on a
+   narrow window the part switcher moves under the session's name instead of squeezing it to nothing. */
+@media (min-width: 641px) {
+  .app-teacher .topbar-start {
+    flex: 1 1 0;
+    flex-wrap: wrap;
+    row-gap: var(--space-2);
+    min-width: min-content;
+  }
+}
+
+.page {
+  flex: 1;
+  width: 100%;
+  max-width: var(--page-width);
+  margin: 0 auto;
+  padding: calc(var(--space-6) + var(--space-2)) var(--space-5) var(--space-7);
+}
+/* The title row: the h1 on the left, real actions on the right, one gap to the first block. */
+.page-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-4);
+  margin-bottom: calc(var(--space-5) + var(--space-2));
+}
+.page-sub {
+  color: var(--muted);
+}
+/* A page's title with the way back above it. */
+.page-title {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+/* The way back: the pages above this one as links, then this one, muted. */
+.crumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--muted);
+}
+.crumbs li {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+}
+.crumbs li + li::before {
+  content: "›" / "";
+  padding: 0 var(--space-2);
+  color: var(--control);
+}
+/* A taller target than the line it sits on: the padding reaches out, the margin takes it back. */
+.crumbs a {
+  padding: var(--space-2) 0;
+  margin: calc(var(--space-2) * -1) 0;
+  color: var(--text);
+  font-weight: 500;
+  text-decoration: none;
+}
+.crumbs a:hover {
+  text-decoration: underline;
+}
+.crumbs [aria-current="page"] {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* A tonal panel on the white page: one step toward the board's green, no border, no shadow.
+   The one way blocks separate. */
+.panel {
+  border-radius: var(--radius-panel);
+  background: var(--panel);
+}
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: 56px;
+  padding: var(--space-4) var(--pad) 0;
+}
+.panel-head h2,
+.panel-head h3 {
+  font-size: var(--fs-section);
+}
+.panel-body {
+  padding: var(--pad);
+}
+
+/* ---- board: code surfaces ------------------------------------------------------ */
+
+.board {
+  border-radius: var(--radius-card);
+  background: var(--board);
+  color: var(--chalk);
+}
+.board-screen {
+  min-height: 100vh;
+  padding: var(--space-6);
+  background: var(--board);
+  color: var(--chalk);
+}
+
+.code-block {
+  padding: var(--space-4) 0;
+  border-radius: var(--radius-card);
+  background: var(--board);
+  color: var(--chalk);
+  font-size: var(--fs-code);
+  line-height: 1.65;
+  overflow-x: auto;
+}
+.code-block.inline {
+  padding: 0;
+  background: transparent;
+}
+.code-block.inline .code-gutter {
+  display: none;
+}
+.code-block.inline .code-line {
+  padding: 0;
+}
+.code-line {
+  display: flex;
+  padding-right: var(--space-5);
+  min-height: 1.65em;
+}
+.code-gutter {
+  flex: none;
+  width: 48px;
+  padding-right: var(--space-4);
+  text-align: right;
+  color: var(--chalk-muted);
+  user-select: none;
+  font-variant-numeric: tabular-nums;
+}
+.code-line code {
+  flex: 1;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font-size: inherit;
+  white-space: pre;
+}
+.code-trail {
+  flex: none;
+  min-width: 52px;
+  text-align: right;
+  font-size: var(--fs-small);
+  color: var(--chalk-muted);
+  font-family: var(--font-ui);
+  font-variant-numeric: tabular-nums;
+  align-self: center;
+}
+
+.editor {
+  border-radius: var(--radius-card);
+  background: var(--board);
+  color: var(--chalk);
+  overflow: hidden;
+}
+.editor:focus-within {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+.editor .cm-editor {
+  min-height: 420px;
+  max-height: 64vh;
+  font-size: var(--fs-code);
+  background: var(--board);
+  color: var(--chalk);
+}
+.editor.compact .cm-editor {
+  min-height: 0;
+}
+.editor .cm-editor.cm-focused {
+  outline: none;
+}
+.editor .cm-scroller {
+  line-height: 1.65;
+}
+.editor .cm-content {
+  padding: var(--space-4) 0;
+  caret-color: var(--chalk);
+}
+.editor .cm-cursor {
+  border-left: 2px solid var(--chalk);
+}
+.editor .cm-gutters {
+  background: var(--board);
+  border-right: 0;
+  color: var(--chalk-muted);
+}
+.editor .cm-lineNumbers .cm-gutterElement {
+  min-width: 40px;
+  padding: 0 var(--space-3) 0 var(--space-2);
+}
+.editor .cm-activeLine,
+.editor .cm-activeLineGutter {
+  background: var(--board-raised);
+}
+.editor .cm-activeLineGutter {
+  color: var(--chalk);
+}
+.editor .cm-selectionBackground,
+.editor .cm-focused .cm-selectionBackground,
+.editor .cm-content ::selection {
+  background: rgb(var(--heat) / 0.3);
+}
+.editor .cm-matchingBracket {
+  background: rgb(var(--heat) / 0.25);
+  outline: 0;
+}
+
+.tok-keyword,
+.tok-modifier {
+  color: var(--syntax-keyword);
+}
+.tok-string,
+.tok-string2 {
+  color: var(--syntax-string);
+}
+.tok-number,
+.tok-bool,
+.tok-atom {
+  color: var(--syntax-literal);
+}
+.tok-comment {
+  color: var(--syntax-comment);
+  font-style: italic;
+}
+.tok-typeName,
+.tok-className {
+  color: var(--syntax-type);
+}
+.tok-definition {
+  font-weight: 600;
+}
+.tok-meta {
+  color: var(--chalk-muted);
+}
+
+/* ---- small parts ---------------------------------------------------------------- */
+
+/* Status pills: a pale tint with dark text of the same family. One status mark per row. */
+.pill {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 24px;
+  padding: 0 calc(var(--space-2) + 2px);
+  border: 1px solid transparent;
+  border-radius: var(--radius-button);
+  background: var(--pill-neutral-bg);
+  color: var(--pill-neutral-ink);
+  font-size: var(--fs-small);
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+}
+.pill-success,
+.pill-done {
+  background: var(--pill-positive-bg);
+  color: var(--pill-positive-ink);
+}
+.pill-failed {
+  background: var(--text);
+  color: var(--surface);
+}
+/* Live now, needs you: the one saturated fill, kept rare. */
+.pill-live,
+.pill-needs_you {
+  background: var(--signal);
+  color: var(--on-signal);
+}
+/* Stuck is a shape, not only a tint: an ink outline on the grey step. */
+.pill-stuck {
+  border-color: var(--text);
+  background: var(--raised);
+  color: var(--text);
+}
+.pill-idle {
+  background: var(--pill-warning-bg);
+  color: var(--pill-warning-ink);
+}
+
+.live-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--signal);
+  animation: pulse 1.6s ease-in-out infinite;
+}
+.board .live-dot,
+.board-screen .live-dot {
+  background: var(--signal-chalk);
+}
+.pill-live .live-dot,
+.btn-signal .live-dot {
+  background: var(--on-signal);
+}
+@keyframes pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+/* ---- slide: one slide picture, letterboxed in its box (SlideView) --------------- */
+
+/* The box fills its parent (the projector), or takes the slide's shape when an area gives it a width and
+   `aspect-ratio: var(--slide-aspect)` with a max-height. Inside it the frame is the largest box of the
+   slide's shape that fits, centred: never stretched, a portrait deck stands in the middle. The picture fills
+   the frame (contain, so a guessed shape before it loads can't distort it); the drawings' layer covers it. */
+.slide-view {
+  container-type: size;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+.slide-frame {
+  position: relative;
+  width: min(100cqw, 100cqh * var(--slide-aspect));
+  aspect-ratio: var(--slide-aspect);
+  overflow: hidden;
+  border-radius: var(--radius-card);
+  /* An edge for a white slide on the pale ground, drawn outside so the frame stays the picture's box. */
+  outline: 1px solid var(--border);
+  background: var(--surface);
+}
+.slide-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  user-select: none;
+}
+/* Nothing to keep up yet (the first picture, or after a failure): the frame at its shape, and what's happening. */
+.slide-frame.is-blank {
+  background: var(--raised);
+}
+.slide-frame.is-blank .slide-img {
+  visibility: hidden;
+}
+.slide-over {
+  position: absolute;
+  inset: 0;
+}
+.slide-state {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  color: var(--muted);
+  text-align: center;
+}
+.slide-state:not(.slide-failed) {
+  flex-direction: row;
+}
+/* Failed: a white frame, so the grey Try again button reads as a button. */
+.slide-frame.is-blank:has(.slide-failed) {
+  background: var(--surface);
+}
+.slide-failed {
+  color: var(--text);
+}
+.slide-failed p {
+  font-weight: 600;
+}
+/* The live drawing (InkLayer): the teacher's shapes over a slide's picture box or the projector's screen.
+   It never takes a click. Shapes run a little past the edge at most and are cut off there. */
+.ink {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.ink path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* The pointer: a red dot with a white edge, so it shows on a white slide and on the board. It glides between
+   updates (they come at most 60 times a second), never further behind than one of them. */
+.ink-pointer {
+  stroke: var(--surface);
+  stroke-width: 2px;
+  transition: transform 40ms linear;
+}
+/* The eraser's reach, a ring in white and ink so it reads on any slide. */
+.ink-eraser circle {
+  fill: none;
+}
+.ink-eraser circle:first-child {
+  stroke: var(--surface);
+  stroke-width: 3px;
+}
+.ink-eraser circle:last-child {
+  stroke: var(--text);
+  stroke-width: 1.5px;
+}
+
+/* The next picture is slow to come: the last one stays up, with a small spinner in its corner. */
+.slide-slow {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+  display: inline-flex;
+  padding: var(--space-2);
+  border-radius: var(--radius-chip);
+  background: var(--surface);
+  color: var(--muted);
+}
+
+/* A grey track; the chosen option is a white step with an ink outline and ink text. */
+.segmented {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--radius-button);
+  background: var(--raised);
+}
+.segmented button {
+  min-height: calc(var(--control-height) - 6px);
+  padding: 0 calc(var(--space-3) + 2px);
+  border: 1px solid transparent;
+  border-radius: var(--radius-button);
+  background: transparent;
+  color: var(--muted);
+  font-size: var(--fs-body);
+  font-weight: 500;
+  white-space: nowrap;
+  transition: color var(--motion-fast) var(--ease), background-color var(--motion-fast) var(--ease);
+}
+.segmented button:hover:not(.on):not(:disabled) {
+  color: var(--text);
+}
+.segmented button.on {
+  border-color: var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 600;
+}
+/* Thumbs: on a phone or a touch screen each option is a full control's height. */
+@media (max-width: 640px), (pointer: coarse) {
+  .segmented button {
+    min-height: var(--control-height);
+  }
+}
+
+/* Stepper: − value + on the same grey step as a segmented control; each button a full control square. */
+.stepper {
+  display: inline-flex;
+  align-items: center;
+  border-radius: var(--radius-button);
+  background: var(--raised);
+}
+.stepper button {
+  width: var(--control-height);
+  height: var(--control-height);
+  border: 0;
+  border-radius: var(--radius-button);
+  background: transparent;
+  color: var(--text);
+  font-size: var(--fs-read);
+  font-weight: 600;
+  cursor: pointer;
+}
+.stepper button:hover:not(:disabled) {
+  background: var(--raised-hover);
+}
+.stepper button:active:not(:disabled) {
+  transform: scale(0.94);
+}
+.stepper button:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 0;
+}
+.stepper button:disabled {
+  color: var(--muted);
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+.stepper-value {
+  min-width: 2.5ch;
+  text-align: center;
+  font-weight: 600;
+}
+
+/* Tabs: one row over one panel. The open tab is ink with a 2px ink rule under it; the others are muted.
+   Its count and a "!" when something in it needs fixing sit after the label. The row scrolls on its own. */
+.tabs {
+  position: relative;
+  display: flex;
+  gap: var(--space-1);
+  min-width: 0;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--border);
+  scrollbar-width: none;
+}
+.tabs [role="tab"] {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex: none;
+  min-height: var(--control-height);
+  /* The ink rule under the open tab runs 8px past its label. */
+  padding: var(--space-2);
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  font-size: var(--fs-ui);
+  font-weight: 500;
+  white-space: nowrap;
+  transition: color var(--motion-fast) var(--ease), border-color var(--motion-fast) var(--ease);
+}
+.tabs [role="tab"]:hover {
+  color: var(--text);
+}
+.tabs [role="tab"][aria-selected="true"] {
+  border-bottom-color: var(--text);
+  color: var(--text);
+  font-weight: 600;
+}
+.tabs [role="tab"]:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: -2px;
+}
+.tab-count {
+  font-weight: 400;
+}
+.tab-fix {
+  display: inline-grid;
+  place-items: center;
+  width: calc(var(--space-4) + 2px);
+  height: calc(var(--space-4) + 2px);
+  border-radius: var(--radius-chip);
+  background: var(--text);
+  color: var(--surface);
+  font-size: var(--fs-small);
+  font-weight: 700;
+}
+
+.state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  min-height: 40vh;
+  padding: var(--space-6);
+  color: var(--muted);
+}
+.state-error {
+  flex-direction: column;
+  color: var(--text);
+}
+.state-error p {
+  max-width: var(--measure);
+  font-weight: 600;
+}
+/* An empty block keeps its frame: one sentence in a dashed box. */
+.empty {
+  padding: var(--space-4) var(--space-5);
+  border: 1px dashed var(--control);
+  border-radius: var(--radius-card);
+  color: var(--muted);
+}
+
+/* A figure: the label above, the value under it in the display face, tabular. */
+.metric {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.metric-value {
+  font-family: var(--font-display-num);
+  font-size: var(--fs-kpi);
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.metric-label {
+  font-size: var(--fs-body);
+  color: var(--muted);
+}
+.metric-sub {
+  font-size: var(--fs-small);
+  color: var(--muted);
+}
+.metric-signal .metric-value {
+  color: var(--signal);
+}
+
+/* A row of buttons under what they act on. */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+/* The small heading over a run's output, a message list or a group of answers. */
+.run-title,
+.run-sub {
+  font-size: var(--fs-body);
+  font-weight: 500;
+}
+/* A share at its true ratio: the filled part in the data hue on the grey step. Label both ends beside it. */
+.meter {
+  height: 8px;
+  border-radius: 4px;
+  background: var(--raised);
+  overflow: hidden;
+}
+.meter span {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--data);
+  transition: width var(--motion) var(--ease);
+}
+
+/* ---- teacher shell ------------------------------------------------------------ */
+
+/* Top bar: the open session's title, its code and the part switcher. */
+.session-id {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+.session-title {
+  display: inline-flex;
+  align-items: center;
+  align-self: stretch;
+  gap: var(--space-2);
+  min-width: 0;
+  max-width: 280px;
+  font-weight: 500;
+  text-decoration: none;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+}
+.session-title span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.session-title[aria-current="page"] {
+  border-bottom-color: var(--text);
+}
+.join-chip {
+  padding: 4px var(--space-3);
+  border-radius: var(--radius-button);
+  background: var(--board);
+  color: var(--chalk);
+  font-size: var(--fs-body);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  font-variant-numeric: tabular-nums;
+}
+.part-switch button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.part-switch button:disabled {
+  cursor: progress;
+}
+
+/* Confirm dialog: it floats, so it is the one surface with a shadow (and no border). */
+.dialog {
+  width: min(480px, calc(100vw - 2 * var(--space-5)));
+  padding: calc(var(--space-5) + var(--space-1));
+  border: 0;
+  border-radius: var(--radius-panel);
+  background: var(--surface);
+  color: var(--text);
+  font-size: var(--fs-body);
+  box-shadow: 0 16px 40px rgb(14 19 16 / 0.2);
+}
+.dialog[open] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.dialog h2 {
+  font-size: var(--fs-lead);
+}
+.dialog::backdrop {
+  background: var(--scrim);
+}
+.dialog-body {
+  max-width: var(--measure);
+}
+.dialog .actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* Tables (lessons, sessions, a student's tasks): rules and alignment. Grey sentence-case headers,
+   no band, rows on a 44px pitch, the identity in ink, numbers right-aligned in tabular figures. */
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.table th,
+.table td {
+  height: var(--row-height);
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--rule);
+  text-align: left;
+  vertical-align: middle;
+  transition: background-color var(--motion-fast) var(--ease);
+}
+.table thead th {
+  height: 36px;
+  padding-top: 0;
+  padding-bottom: var(--space-2);
+  font-size: var(--fs-small);
+  font-weight: 400;
+  color: var(--muted);
+  border-bottom-color: var(--border);
+}
+.table th:first-child,
+.table td:first-child {
+  padding-left: 0;
+}
+.table th:last-child,
+.table td:last-child {
+  padding-right: 0;
+}
+.table .num {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.table tbody th {
+  font-weight: 400;
+}
+.table tbody tr:last-child > * {
+  border-bottom: 0;
+}
+.row-title {
+  display: block;
+  font-weight: 600;
+  font-size: var(--fs-read);
+}
+.row-sub,
+.row-last {
+  display: block;
+  font-size: var(--fs-small);
+  color: var(--muted);
+}
+.row-last {
+  max-width: 48ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.row-actions,
+.table .row-actions {
+  width: 1%;
+  text-align: right;
+  white-space: nowrap;
+}
+.row-actions .btn + .btn {
+  margin-left: var(--space-2);
+}
+.table .form-error {
+  display: block;
+  margin-top: var(--space-2);
+}
+
+@media (max-width: 640px) {
+  .topbar-inner {
+    padding: var(--space-2) var(--space-4);
+  }
+  .topbar-start {
+    flex-basis: 100%;
+    flex-wrap: wrap;
+    row-gap: var(--space-2);
+  }
+  /* The room's parts take their own row and scroll inside it, never the page. */
+  .part-switch {
+    order: 1;
+    flex-basis: 100%;
+    overflow-x: auto;
+  }
+  .part-switch button {
+    flex: 1 0 auto;
+  }
+  .topbar-end {
+    margin-left: 0;
+    width: 100%;
+    justify-content: space-between;
+  }
+  .page {
+    padding: var(--space-5) var(--space-4) var(--space-6);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

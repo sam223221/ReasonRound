@@ -1,0 +1,552 @@
+/* The session summary and export: what to repeat, the evidence beside it, the numbers per way of
+   working, the survey. Every value resolves to a token in tokens.css (see DESIGN.md). Classes are sum-.
+
+   Grid: the page column is 1200 − 2 × 24 = 1152px, 12 columns with one 16px gap (--gap):
+   12 × 80.67 + 11 × 16 = 1152. A 7 + 5 row: 660.67 + 16 + 475.33 = 1152; a 6 + 6 row: 568 + 16 + 568 = 1152. */
+
+/* ---- frame ------------------------------------------------------------------------------------ */
+
+.sum {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+}
+/* The title row sits 24px above the first block, as on every screen; the column's gap supplies 12 of it. */
+.sum > .page-head {
+  margin-bottom: calc(var(--space-5) - var(--gap));
+}
+.sum-title {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.sum-title-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+.sum-row {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--gap);
+}
+.sum-span-5 {
+  grid-column: span 5;
+}
+.sum-span-6 {
+  grid-column: span 6;
+}
+.sum-span-7 {
+  grid-column: span 7;
+}
+.sum-span-12 {
+  grid-column: 1 / -1;
+}
+/* Panels on this screen are columns, so a stretched one keeps its foot (the note's source) at the bottom. */
+.sum .panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.sum-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  min-width: 0;
+}
+/* In a stack only the first panel takes the height the row leaves (the comments, the lecture), so the
+   two columns of the last row end on one edge and the short tables under them keep their natural height. */
+.sum-stack > .panel:first-child {
+  flex: 1;
+}
+
+/* ---- what to repeat ----------------------------------------------------------------------------- */
+
+.sum-note-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.sum-note {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  max-width: var(--measure);
+  font-size: var(--fs-read);
+}
+/* "In the lecture: …" is the screen's answer: the largest text on it. */
+.sum-note-answer {
+  font-size: var(--fs-lead);
+  font-weight: 600;
+  line-height: 1.4;
+}
+/* The reasons under it: what the class found hard, with the numbers. */
+.sum-note-reasons {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-left: var(--space-5);
+  list-style: disc;
+}
+.sum-note-reasons li::marker {
+  color: var(--muted);
+}
+/* The note's foot: where it came from, and the action that writes it again. Pinned to the panel's
+   bottom when the row is taller than the note. */
+.sum-note-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  margin-top: auto;
+}
+.sum-note-foot > .btn {
+  margin-left: auto;
+}
+/* No note yet: the action follows the empty line instead of waiting at the panel's foot. */
+.sum-note-foot-first {
+  margin-top: 0;
+}
+.sum-note-foot-first > .btn {
+  margin-left: 0;
+}
+.sum-source {
+  font-size: var(--fs-body);
+  color: var(--muted);
+}
+
+/* ---- right first time: the screen's main data element, the one place the data hue goes ----------- */
+
+.sum-first {
+  padding: var(--space-1) var(--pad) var(--space-2);
+}
+.sum-first li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 80px 64px;
+  align-items: center;
+  column-gap: var(--space-3);
+  min-height: var(--space-6);
+  padding: var(--space-1) 0;
+  border-bottom: 1px solid var(--rule);
+}
+.sum-first li:last-child {
+  border-bottom: 0;
+}
+.sum-first-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.sum-first-title {
+  font-weight: 500;
+}
+.sum-first-type {
+  font-size: var(--fs-small);
+  color: var(--muted);
+  white-space: nowrap;
+}
+.sum-first-figure {
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* ---- explained terms and compile errors ------------------------------------------------------- */
+
+.sum-counts {
+  padding: 0 var(--pad) var(--space-2);
+}
+.sum-counts li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-height: var(--row-height);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--rule);
+}
+.sum-counts li:last-child {
+  border-bottom: 0;
+}
+.sum-term {
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+/* Compiler output is code: the code face, in ink, wrapping at any character rather than spilling. */
+.sum-error {
+  min-width: 0;
+  font-family: var(--font-code);
+  overflow-wrap: anywhere;
+}
+.sum-error code {
+  font-size: var(--fs-body);
+}
+.sum-count {
+  flex: none;
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* ---- tables inside panels ----------------------------------------------------------------------- */
+
+/* A wide table scrolls inside its own frame; the page never scrolls sideways. */
+.sum-scroll {
+  /* Positioned, so the visually hidden labels inside stay inside the frame instead of widening the page. */
+  position: relative;
+  overflow-x: auto;
+  padding: var(--space-2) var(--pad) var(--space-3);
+}
+.sum-table .num .muted {
+  font-family: var(--font-ui);
+}
+/* The kind of task heads its rows: one row of its own, not a column repeated down the table. */
+.sum-table .sum-group-row th {
+  height: auto;
+  padding-top: var(--space-5);
+  padding-bottom: var(--space-2);
+  border-bottom-color: var(--border);
+  font-weight: 600;
+}
+.sum-table thead + tbody .sum-group-row th {
+  padding-top: var(--space-4);
+}
+.sum-table caption {
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--border);
+  font-weight: 600;
+  text-align: left;
+}
+.sum-slots thead th:first-child {
+  width: 28%;
+}
+
+/* A count as a share of its whole: a thin bar on a pale track as long as the whole, the fill grey,
+   the group's largest in ink. Never the data hue, which belongs to "Right first time". */
+.sum-share {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-3);
+}
+.sum-share-value {
+  min-width: 3ch;
+  text-align: right;
+}
+.sum-share-bar {
+  flex: none;
+  width: 96px;
+  height: var(--space-1);
+  background: var(--raised);
+}
+.sum-share-bar span {
+  display: block;
+  height: 100%;
+  background: var(--control);
+}
+.sum-share-top span {
+  background: var(--text);
+}
+
+/* ---- answers: one row per question, its figures in columns, folded open for the details ------------ */
+
+.sum-answers {
+  --sum-q-cols: var(--space-3) minmax(0, 1fr) 112px 136px;
+  padding: 0 var(--pad) var(--space-2);
+}
+.sum-q-cols,
+.sum-q-row {
+  display: grid;
+  grid-template-columns: var(--sum-q-cols);
+  align-items: center;
+  column-gap: var(--space-3);
+}
+.sum-q-cols {
+  min-height: 36px;
+  padding-top: var(--space-2);
+  border-bottom: 1px solid var(--border);
+  font-size: var(--fs-small);
+  color: var(--muted);
+}
+.sum-q-cols span {
+  text-align: right;
+}
+.sum-q-cols span:first-child {
+  grid-column: 3;
+}
+.sum-q-type {
+  padding: var(--space-5) 0 var(--space-2);
+  border-bottom: 1px solid var(--border);
+  font-size: var(--fs-body);
+}
+.sum-q-group:first-of-type .sum-q-type {
+  padding-top: var(--space-4);
+}
+.sum-q-row {
+  min-height: var(--row-height);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--rule);
+  cursor: pointer;
+  list-style: none;
+}
+.sum-q-row::-webkit-details-marker {
+  display: none;
+}
+.sum-q-group .sum-q:last-child:not([open]) .sum-q-row {
+  border-bottom: 0;
+}
+.sum-q-row:hover .sum-q-title {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+/* A drawn chevron: points right when folded, down when open. */
+.sum-chevron {
+  width: 7px;
+  height: 7px;
+  margin-left: 1px;
+  border-right: 2px solid var(--muted);
+  border-bottom: 2px solid var(--muted);
+  transform: rotate(-45deg);
+  transition: transform var(--motion-fast) var(--ease);
+}
+.sum-q[open] > .sum-q-row .sum-chevron {
+  transform: rotate(45deg);
+}
+.sum-q-title {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.sum-q-figure {
+  text-align: right;
+  white-space: nowrap;
+}
+.sum-q-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  max-width: 880px;
+  padding: var(--space-2) 0 var(--space-5) calc(var(--space-3) * 2);
+  border-bottom: 1px solid var(--rule);
+}
+.sum-q-group .sum-q:last-child .sum-q-body {
+  border-bottom: 0;
+}
+.sum-q-table {
+  position: relative;
+  overflow-x: auto;
+}
+.sum-option {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.sum-texts li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-4);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--rule);
+}
+.sum-texts li:last-child {
+  border-bottom: 0;
+}
+.sum-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.sum-texts-code .sum-text {
+  font-family: var(--font-code);
+}
+.sum-text-source {
+  flex: none;
+  font-size: var(--fs-small);
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+/* ---- survey ratings: the means, and both on one 1–5 strip per row --------------------------------- */
+
+.sum-ratings th.sum-scale,
+.sum-ratings td.sum-scale {
+  width: 40%;
+  min-width: 180px;
+  padding-left: var(--space-6);
+  padding-right: var(--space-2);
+}
+.sum-ratings td.sum-scale {
+  padding-top: 0;
+  padding-bottom: 0;
+}
+.sum-key {
+  display: inline-block;
+  margin-right: var(--space-1);
+  vertical-align: -1px;
+  overflow: visible;
+}
+.sum-axis,
+.sum-strip {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+.sum-axis {
+  height: 20px;
+}
+.sum-axis text {
+  fill: var(--muted);
+  font-family: var(--font-display-num);
+  font-size: var(--fs-small);
+}
+.sum-strip {
+  height: var(--row-height);
+}
+.sum-strip-grid {
+  stroke: var(--rule);
+  stroke-width: 1;
+}
+.sum-strip-track {
+  stroke: var(--border);
+  stroke-width: 2;
+}
+.sum-mark-helpful {
+  fill: var(--text);
+}
+.sum-mark-liked {
+  fill: var(--surface);
+  stroke: var(--text);
+  stroke-width: 1.5;
+}
+
+.sum-prefs {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--pad) var(--space-4);
+  border-top: 1px solid var(--rule);
+}
+.sum-prefs-title {
+  font-size: var(--fs-section);
+}
+.sum-prefs-types {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-6);
+}
+
+/* ---- comments and the switch ------------------------------------------------------------------- */
+
+.sum-comments {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--pad);
+}
+/* A student's words, behind a 2px ink rule, at the size a student wrote them to be read. */
+.sum-comments li {
+  max-width: var(--measure);
+  padding-left: var(--space-3);
+  border-left: 2px solid var(--text);
+  font-size: var(--fs-read);
+  line-height: 1.45;
+}
+.sum-span-12 .sum-table {
+  max-width: 560px;
+}
+/* Share my activity: eight short rows, set in two columns of four beside the comments so the last row's
+   two columns end together. Only where the row is two-up and wide enough for a label and its figure. */
+@media (min-width: 1101px) {
+  .sum-span-6 .sum-sharing tbody {
+    display: grid;
+    grid-template-rows: repeat(4, auto);
+    grid-auto-flow: column;
+    column-gap: var(--space-6);
+  }
+  .sum-span-6 .sum-sharing tr {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    border-bottom: 1px solid var(--rule);
+  }
+  .sum-span-6 .sum-sharing th,
+  .sum-span-6 .sum-sharing td {
+    border-bottom: 0;
+  }
+  .sum-span-6 .sum-sharing tr:nth-child(4),
+  .sum-span-6 .sum-sharing tr:last-child {
+    border-bottom: 0;
+  }
+}
+
+/* ---- tablet and phone ------------------------------------------------------------------------- */
+
+/* Tablet: the note and its evidence stack (the list would be under 340px); the other pairs stay two-up. */
+@media (max-width: 900px) {
+  .sum-row > * {
+    grid-column: 1 / -1;
+  }
+  .sum-pair > * {
+    grid-column: span 6;
+  }
+  .sum-pair > .sum-span-12 {
+    grid-column: 1 / -1;
+  }
+  .sum-prefs-types {
+    grid-auto-flow: row;
+    gap: var(--space-5);
+  }
+}
+
+@media (max-width: 640px) {
+  .sum-pair > * {
+    grid-column: 1 / -1;
+  }
+  .sum-share-bar {
+    width: 48px;
+  }
+  .sum-scroll,
+  .sum-first,
+  .sum-counts,
+  .sum-answers,
+  .sum-prefs,
+  .sum-comments,
+  .sum .panel-head,
+  .sum .panel-body {
+    padding-left: var(--space-4);
+    padding-right: var(--space-4);
+  }
+  /* Wide tables keep their columns and scroll in their frame, the way of working pinned on the left. */
+  .sum-slots {
+    min-width: 600px;
+  }
+  .sum-ratings {
+    min-width: 560px;
+  }
+  .sum-slots tbody th[scope="row"],
+  .sum-ratings tbody th[scope="row"],
+  .sum-scroll .sum-group-row th > span {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    /* The panel's own tone, so the pinned column reads as part of the panel when the rest scrolls under it. */
+    background: var(--panel);
+  }
+  .sum-scroll .sum-group-row th > span {
+    display: inline-block;
+  }
+  .sum-answers {
+    --sum-q-cols: var(--space-3) minmax(0, 1fr) 64px 72px;
+  }
+  .sum-q-body {
+    padding-left: 0;
+  }
+  .sum-texts li {
+    flex-direction: column;
+  }
+}

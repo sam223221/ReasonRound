@@ -1,0 +1,950 @@
+/* The teacher's lessons list and the lesson editor.
+   Every value resolves to a token in tokens.css (see DESIGN.md). Classes of this area start with ls-.
+   Both screens compose base.css parts (.panel, .panel-head, .table, .btn, .field, .empty, .pill) and add layout only. */
+
+/* A check that passed (moved from student.css). */
+.status-ok {
+  color: var(--positive);
+  font-weight: 600;
+}
+
+
+/* ---- Lessons: "Which lesson do I start?" ------------------------------------------------------ */
+
+.ls-home {
+  display: flex;
+  flex-direction: column;
+}
+/* The session that is already running: the one place the signal shows on this screen. */
+.ls-open {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-4);
+  margin-bottom: var(--space-6);
+  padding: var(--space-3) var(--space-3) var(--space-3) var(--pad);
+}
+.ls-open-title {
+  font-size: var(--fs-section);
+  font-weight: 600;
+}
+.ls-open .btn {
+  margin-left: auto;
+}
+
+/* Just archived: one line above the lessons with Undo, the feedback that the rows went somewhere. */
+.ls-undo {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
+  margin-bottom: var(--space-4);
+  font-size: var(--fs-body);
+}
+/* The archive, folded under the sessions: out of the way, one click to bring something back. */
+.ls-archived {
+  margin-top: var(--space-6);
+}
+.ls-archived > .panel {
+  margin-top: var(--space-2);
+}
+.ls-archived summary .muted {
+  font-weight: 400;
+}
+
+/* Both lists sit in white panels, one gap apart; their identity columns share a left and a right edge. */
+.ls-panel + .ls-panel {
+  margin-top: var(--gap);
+}
+.ls-panel > .table {
+  width: calc(100% - 2 * var(--pad));
+  margin: var(--space-2) var(--pad) var(--space-1);
+}
+.ls-panel > .panel-head + .table {
+  margin-top: var(--space-2);
+}
+.ls-panel-empty {
+  padding: var(--pad);
+}
+.ls-table thead th:first-child {
+  width: 40%;
+}
+.ls-table thead th:nth-child(n + 2):nth-child(-n + 4) {
+  width: 11%;
+}
+.ls-lessons tbody th,
+.ls-lessons tbody td {
+  height: calc(var(--row-height) + var(--space-4));
+}
+/* base.css's `.table td { text-align: left }` outranks `.row-actions`; the actions end on one right edge. */
+.ls-table td.row-actions {
+  text-align: right;
+}
+/* The lesson's name is the largest thing in a row: it is what the teacher is choosing. */
+.ls-row-title {
+  display: block;
+  font-size: var(--fs-section);
+  font-weight: 600;
+  line-height: 1.35;
+}
+.ls-sessions .ls-row-title {
+  font-size: var(--fs-ui);
+  font-weight: 500;
+}
+/* The session that is still running, in its Length cell: the live dot and a word, not a second filled pill. */
+.ls-live {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--signal);
+  font-weight: 500;
+}
+/* Units after a count, shown only where the column headers are folded away. */
+.ls-unit {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  /* Tablet and phone: each lesson becomes a two-line row (name, then what is in it) with its actions beside it. */
+  .ls-lessons thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .ls-lessons tbody tr {
+    display: grid;
+    grid-template-columns: auto auto auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-1) var(--space-4);
+    padding: var(--space-3) 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .ls-lessons tbody tr:last-child {
+    border-bottom: 0;
+  }
+  .ls-lessons tbody th,
+  .ls-lessons tbody td {
+    height: auto;
+    padding: 0;
+    border: 0;
+  }
+  .ls-lessons tbody th {
+    grid-column: 1 / 5;
+    grid-row: 1;
+  }
+  .ls-lessons tbody td.num {
+    grid-row: 2;
+    text-align: left;
+  }
+  .ls-lessons tbody .row-actions {
+    grid-column: 5;
+    grid-row: 1 / 3;
+  }
+  .ls-lessons .ls-unit {
+    display: inline;
+    color: var(--muted);
+  }
+}
+
+@media (max-width: 640px) {
+  .ls-lessons tbody tr {
+    grid-template-columns: auto auto auto minmax(0, 1fr);
+  }
+  .ls-lessons tbody th {
+    grid-column: 1 / -1;
+  }
+  /* On a phone the start button comes first and takes the width a thumb needs. */
+  .ls-lessons tbody .row-actions {
+    display: flex;
+    gap: var(--space-2);
+    grid-column: 1 / -1;
+    grid-row: 3;
+    width: auto;
+    margin-top: var(--space-2);
+  }
+  .ls-lessons .row-actions .btn + .btn {
+    margin-left: 0;
+  }
+  .ls-lessons .ls-start {
+    order: -1;
+    flex: 1;
+  }
+
+  /* Sessions: the name on line 1, when, how many and how long on line 2, Summary and Archive under them. */
+  .ls-sessions thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .ls-sessions tbody tr {
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-1) var(--space-4);
+    padding: var(--space-3) 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .ls-sessions tbody tr:last-child {
+    border-bottom: 0;
+  }
+  .ls-sessions tbody th,
+  .ls-sessions tbody td {
+    height: auto;
+    padding: 0;
+    border: 0;
+  }
+  .ls-sessions tbody th {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+  .ls-sessions tbody td:nth-child(n + 2):nth-child(-n + 4) {
+    grid-row: 2;
+    text-align: left;
+    color: var(--muted);
+  }
+  /* Ghost buttons: pulled back by their padding so the first label meets the row's left edge. */
+  .ls-sessions tbody .row-actions {
+    display: flex;
+    gap: var(--space-2);
+    grid-column: 1 / -1;
+    grid-row: 3;
+    width: auto;
+    margin-left: calc(-1 * var(--space-3));
+    text-align: left;
+  }
+  .ls-sessions .row-actions .btn + .btn {
+    margin-left: 0;
+  }
+  .ls-sessions .ls-unit {
+    display: inline;
+  }
+}
+
+/* ---- Lesson editor: "Is this lesson ready to run?" ----------------------------------------------- */
+
+/* The lesson's name, a bar with the six parts and Check and Save (sticky under the top bar), then the open
+   part. 960px wide: a code field, a question and its options read at one glance without a rail beside them. */
+/* The page column, like Lessons and the summary: centred, its edges on the top bar's. */
+.ls-editor {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+}
+.ls-editor > .page-head {
+  margin-bottom: 0;
+}
+.ls-head-title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  min-width: 0;
+}
+.ls-head-title h1 {
+  overflow-wrap: anywhere;
+}
+/* A ghost button carries side padding; pull it back so its text meets the column edge. */
+.ls-delete {
+  margin-right: calc(-1 * var(--space-2));
+}
+/* "(optional)" after a label: lighter than the label it qualifies. */
+.ls-opt {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.ls-bar {
+  position: sticky;
+  top: var(--topbar-offset, var(--topbar-height));
+  z-index: 5;
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-2) var(--space-4);
+  border-bottom: 1px solid var(--border);
+  background: var(--ground);
+}
+/* The six parts keep their width; a long status ("Saved. All 4 solutions pass their tests.") wraps instead. */
+.ls-bar > .tabs {
+  flex: 1 0 auto;
+  border-bottom: 0;
+}
+.ls-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex: 0 1 auto;
+  min-width: 0;
+  padding: var(--space-2) 0;
+}
+.ls-status {
+  max-width: calc(var(--space-6) * 7);
+  font-size: var(--fs-body);
+  line-height: 1.3;
+}
+.ls-status:empty {
+  display: none;
+}
+.ls-status p {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.ls-actions-buttons {
+  display: flex;
+  flex: none;
+  gap: var(--space-2);
+}
+
+.ls-panel {
+  min-width: 0;
+}
+.ls-panel:focus {
+  outline: none;
+}
+.ls-panel:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+.ls-form {
+  min-width: 0;
+}
+.ls-panel-body {
+  padding: var(--pad);
+}
+.ls-meta {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: var(--space-4);
+}
+.ls-fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+.ls-panel-error {
+  padding: var(--space-3) var(--pad) 0;
+}
+
+/* The questions of a type, or the examples: one row, the open one a raised step; the row scrolls on its own. */
+.ls-pick-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-2) var(--pad);
+  border-bottom: 1px solid var(--rule);
+}
+.ls-pick {
+  display: flex;
+  flex: 1 1 auto;
+  gap: var(--space-1);
+  min-width: 0;
+  margin: 0;
+  padding: 2px;
+  overflow-x: auto;
+  list-style: none;
+  scrollbar-width: thin;
+}
+.ls-pick-row > .btn-ghost {
+  flex: none;
+  margin-right: calc(-1 * var(--space-2));
+}
+.ls-pick-item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-height);
+  max-width: calc(var(--space-6) * 7);
+  padding: 0 var(--space-3);
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--text);
+  font-size: var(--fs-body);
+  text-align: left;
+  white-space: nowrap;
+  transition: background-color var(--motion-fast) var(--ease);
+}
+.ls-pick-item:hover:not([aria-current="true"]) {
+  background: var(--raised);
+}
+.ls-pick-item[aria-current="true"] {
+  border-color: var(--border);
+  background: var(--surface);
+  font-weight: 600;
+}
+.ls-pick-item:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: -2px;
+}
+.ls-pick-n {
+  color: var(--muted);
+}
+.ls-pick-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ls-pick-name.is-empty {
+  color: var(--muted);
+}
+.ls-pick-mark {
+  display: inline-flex;
+  font-weight: 400;
+}
+.ls-pick-mark .ls-fix {
+  font-size: var(--fs-small);
+}
+
+/* A part with several entries: the entries as a rail on the left, the open one's fields beside it.
+   The rail stays in view while a long question scrolls. Below 1100px it folds back into one row on top. */
+@media (min-width: 1101px) {
+  .ls-split {
+    display: grid;
+    grid-template-columns: minmax(0, calc(var(--space-7) * 4)) minmax(0, 1fr);
+    align-items: start;
+  }
+  .ls-split > .ls-pick-row {
+    position: sticky;
+    top: calc(var(--topbar-offset, var(--topbar-height)) + var(--space-7));
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-3);
+    padding: var(--pad) var(--space-2) var(--pad) var(--space-3);
+    border-bottom: 0;
+  }
+  .ls-split .ls-pick {
+    flex-direction: column;
+    overflow: visible;
+  }
+  .ls-split .ls-pick-item {
+    width: 100%;
+    max-width: none;
+  }
+  .ls-split .ls-pick-mark {
+    margin-left: auto;
+  }
+  .ls-split > .ls-pick-row > .btn-ghost {
+    align-self: flex-start;
+    margin: 0;
+  }
+  .ls-split-main {
+    min-width: 0;
+  }
+  .ls-split-main > .ls-panel-body {
+    padding-left: var(--space-4);
+  }
+  .ls-split-main > .ls-panel-error {
+    padding-left: var(--space-4);
+  }
+}
+
+/* The Lesson tab: the name and topic, then what is in each part, each row opening its tab. */
+.ls-lesson {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+.ls-contents {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.ls-contents-title {
+  font-size: var(--fs-section);
+}
+.ls-contents-list {
+  display: flex;
+  flex-direction: column;
+  margin: 0 calc(-1 * var(--space-3));
+}
+.ls-contents-row {
+  display: grid;
+  grid-template-columns: minmax(0, calc(var(--space-6) * 4)) minmax(0, calc(var(--space-6) * 3)) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-4);
+  width: 100%;
+  min-height: calc(var(--row-height) + var(--space-2));
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  transition: background-color var(--motion-fast) var(--ease);
+}
+.ls-contents-row:hover {
+  background: var(--raised);
+}
+.ls-contents-row:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: -2px;
+}
+/* The rule between rows runs on the text's edges, not the hover step's; it hides beside a hovered row. */
+.ls-contents-list li {
+  position: relative;
+}
+.ls-contents-list li + li::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: var(--space-3);
+  left: var(--space-3);
+  border-top: 1px solid var(--rule);
+}
+.ls-contents-list li:hover::before,
+.ls-contents-list li:hover + li::before {
+  border-top-color: transparent;
+}
+.ls-contents-part {
+  font-size: var(--fs-read);
+  font-weight: 600;
+}
+.ls-contents-count {
+  white-space: nowrap;
+}
+.ls-contents-items {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* An example's title with Move and Remove beside it. */
+.ls-example-head {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
+}
+.ls-example-head > .field {
+  flex: 1 1 calc(var(--space-6) * 6);
+  min-width: 0;
+}
+.ls-example-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin-right: calc(-1 * var(--space-2));
+}
+/* A question's feedback: the modes of its type on one track, which wraps on a narrow panel. */
+.ls-mode .segmented {
+  flex-wrap: wrap;
+  align-self: flex-start;
+}
+
+/* An empty task type keeps its slot: one sentence and the button that fills it, in a dashed box. */
+.ls-slot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-4);
+}
+
+/* ---- The Presentation tab: the lesson's slides ---------------------------------------------------- */
+
+/* The file input is hidden; its label is the button, and carries the input's focus ring. */
+.ls-file-button {
+  cursor: pointer;
+}
+.ls-slides:has(.ls-file:focus-visible) .ls-file-button {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+.ls-slides[data-invalid="true"] .ls-slot {
+  outline: 2px solid var(--text);
+  outline-offset: 4px;
+}
+.ls-slot-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+/* Uploading, then converting: the spinner and the step in ink, the figure after it, Cancel at the end. */
+.ls-upload {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
+}
+.ls-slot > .ls-upload {
+  flex: 1;
+  justify-content: space-between;
+}
+.ls-upload p {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-height);
+  color: var(--text);
+  font-size: var(--fs-body);
+}
+.ls-upload-failed {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
+}
+
+/* A deck: its file's name and slide count, Replace and Remove on the right, then every slide. */
+.ls-deck {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.ls-deck-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+}
+.ls-deck-id {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.ls-deck-name {
+  font-size: var(--fs-section);
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.ls-deck-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-right: calc(-1 * var(--space-2));
+}
+.ls-thumbs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(calc(var(--space-6) * 4), 1fr));
+  gap: var(--gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ls-thumb {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+/* 16:9, the shape of a lecture hall's screen; a portrait or 4:3 deck is letterboxed, never stretched. */
+.ls-thumb-frame {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+}
+.ls-thumb-frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.ls-thumb-n,
+.ls-thumb-missing {
+  font-size: var(--fs-small);
+  color: var(--muted);
+}
+
+/* Fields to fix: the error language (ink, 600, a 3px ink rule), on a picker entry. */
+.ls-fix {
+  flex: none;
+  padding-left: var(--space-2);
+  border-left: 3px solid var(--text);
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+/* Code fields on the board. */
+.ls-board .editor.compact .cm-editor {
+  min-height: calc(var(--space-7) + var(--space-5) + var(--space-2));
+}
+.ls-board.is-tall .editor.compact .cm-editor {
+  min-height: calc(var(--space-7) * 4);
+}
+.ls-board.is-invalid .editor,
+.ls-options[aria-invalid="true"],
+.ls-tests[aria-invalid="true"] {
+  outline: 2px solid var(--text);
+  outline-offset: 4px;
+}
+.ls-mono {
+  font-family: var(--font-code);
+  font-size: var(--fs-code);
+  font-variant-ligatures: none;
+}
+/* The solution grows with what is typed, so a wrapped line is never cut off on a narrow screen. */
+textarea.ls-mono {
+  field-sizing: content;
+  min-height: var(--control-height);
+}
+/* A built-in lesson's fields are read only: a tone step, not a white field, so they don't invite typing. */
+.ls-editor .input[readonly],
+.ls-editor .textarea[readonly] {
+  border-color: var(--raised-hover);
+  background: transparent;
+}
+.ls-row-edit {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.ls-row-edit .input {
+  flex: 1;
+}
+
+/* What Check or Save found, under the part it was about. */
+.ls-result {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--rule);
+}
+.ls-result[data-invalid="true"] {
+  border-top: 2px solid var(--text);
+}
+.ls-result .run-head {
+  flex-wrap: wrap;
+}
+
+/* Answer options: the "correct" radio in a 56px cell whose label is the click target. */
+.ls-options {
+  --ls-correct: calc(var(--space-7) - var(--space-2));
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.ls-option-head,
+.ls-option-row {
+  display: grid;
+  grid-template-columns: var(--ls-correct) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-2);
+}
+.ls-option-head {
+  font-size: var(--fs-small);
+  color: var(--muted);
+}
+.ls-option-head span:first-child {
+  text-align: center;
+}
+.ls-correct {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--control-height);
+  border-radius: var(--radius-control);
+  cursor: pointer;
+  transition: background-color var(--motion-fast) var(--ease);
+}
+.ls-correct:has(input:not(:disabled)):hover {
+  background: var(--raised);
+}
+.ls-correct:has(input:disabled) {
+  cursor: default;
+}
+.ls-correct input {
+  width: calc(var(--space-5) - var(--space-1));
+  height: calc(var(--space-5) - var(--space-1));
+  margin: 0;
+  accent-color: var(--text);
+}
+.ls-correct input:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+/* Why students pick the wrong options: optional notes behind a disclosure. */
+.ls-disclosure summary {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--control-height);
+  font-size: var(--fs-body);
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+.ls-disclosure summary::-webkit-details-marker {
+  display: none;
+}
+.ls-disclosure summary::before {
+  content: "";
+  flex: none;
+  width: var(--space-2);
+  height: var(--space-2);
+  border-right: 2px solid var(--text);
+  border-bottom: 2px solid var(--text);
+  transform: rotate(-45deg);
+  transition: transform var(--motion-fast) var(--ease);
+}
+.ls-disclosure[open] > summary::before {
+  transform: rotate(45deg);
+}
+.ls-disclosure summary:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+.ls-disclosure-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin-top: var(--space-2);
+  padding: var(--space-1) 0 var(--space-1) var(--space-4);
+  border-left: 2px solid var(--rule);
+}
+.ls-disclosure-body .field-label {
+  font-weight: 400;
+}
+
+/* Tests of a code task: name, the C# that returns the value, the expected value, Remove. */
+.ls-tests {
+  --ls-remove: calc(var(--space-7) + var(--space-5));
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.ls-tests-head,
+.ls-tests-row {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 4fr) minmax(0, 2fr) var(--ls-remove);
+  align-items: center;
+  gap: var(--space-2);
+}
+.ls-tests-head {
+  font-size: var(--fs-small);
+  color: var(--muted);
+}
+/* Remove ends on the same right edge as the hints' Remove below it. */
+.ls-tests-row > .btn {
+  justify-self: end;
+}
+.ls-gap-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.ls-gap-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--control-height);
+}
+
+@media (max-width: 1100px) {
+  /* Check and Save leave the bar and stick to the bottom of the screen, after the open part. */
+  .ls-bar {
+    display: contents;
+  }
+  .ls-bar > .tabs {
+    position: sticky;
+    top: var(--topbar-offset, var(--topbar-height));
+    z-index: 5;
+    border-bottom: 1px solid var(--border);
+    background: var(--ground);
+  }
+  .ls-actions {
+    position: sticky;
+    bottom: 0;
+    z-index: 4;
+    order: 10;
+    flex-wrap: wrap;
+    margin: var(--space-3) calc(-1 * var(--space-5)) 0;
+    padding: var(--space-3) var(--space-5);
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .ls-status {
+    flex: 1;
+    max-width: none;
+    min-width: calc(var(--space-7) * 3);
+  }
+}
+
+@media (max-width: 640px) {
+  /* A phone: the parts scroll away with the page; Check and Save stay at the bottom. */
+  .ls-bar > .tabs {
+    position: static;
+  }
+  .ls-delete {
+    margin-left: calc(-1 * var(--space-2));
+  }
+  .ls-meta {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* A part's row: its name and count on one line, what is in it under them. */
+  .ls-contents-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--space-1) var(--space-3);
+    padding-top: var(--space-3);
+    padding-bottom: var(--space-3);
+  }
+  .ls-contents-items {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .ls-contents-row .ls-fix {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+  .ls-panel-body,
+  .ls-pick-row {
+    padding-left: var(--space-4);
+    padding-right: var(--space-4);
+  }
+  .ls-panel-error {
+    padding: var(--space-3) var(--space-4) 0;
+  }
+  .ls-fields {
+    gap: var(--space-4);
+  }
+  /* Two slides to a row. */
+  .ls-thumbs {
+    grid-template-columns: repeat(auto-fill, minmax(calc(var(--space-7) * 2), 1fr));
+  }
+  /* The type's Remove goes under the row of questions, on the questions' edge. */
+  .ls-pick-row {
+    flex-wrap: wrap;
+  }
+  .ls-pick-row > .btn-ghost {
+    margin: 0 0 0 calc(-1 * var(--space-2));
+  }
+  .ls-actions {
+    margin: var(--space-3) calc(-1 * var(--space-4)) 0;
+    padding: var(--space-3) var(--space-4);
+  }
+  .ls-actions-buttons {
+    flex: 1;
+  }
+  .ls-actions-buttons .btn {
+    flex: 1;
+  }
+  /* Tests stack on a phone: name, then the C#, then the expected value beside Remove. */
+  .ls-tests-head {
+    display: none;
+  }
+  .ls-tests-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding-bottom: var(--space-3);
+    border-bottom: 1px solid var(--rule);
+  }
+  .ls-tests-row > :nth-child(-n + 2) {
+    grid-column: 1 / -1;
+  }
+}

@@ -1,0 +1,1448 @@
+/* The teacher's open session outside the exercises (lobby, live coding, survey) and the projector.
+   Extends the shared parts in base.css (panel, meter, buttons, board); never restyles them.
+   Every value resolves to a token in tokens.css (see DESIGN.md). */
+
+/* A run's output under the teacher's code (moved from student.css). */
+.coding-output {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+/* What the class asked to have explained, under the output: the count, the selection on a board strip,
+   where it is. On the ground with the output, read at a glance, not worked through. */
+.room-asked {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.room-asked-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.room-asked {
+  padding: var(--space-4) var(--pad) var(--space-2);
+  border-radius: var(--radius-panel);
+  background: var(--panel);
+}
+.room-asked-item {
+  display: grid;
+  grid-template-columns: var(--space-5) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-3) 0;
+  border-top: 1px solid var(--rule);
+}
+.room-asked-item:first-child {
+  border-top: 0;
+}
+.room-asked-item .room-answer-count {
+  height: auto;
+  padding-top: 0;
+  font-size: var(--fs-read);
+  font-weight: 500;
+}
+/* The selection hugs its text, like a term in a list; the line sits on one right edge. */
+.room-asked-item .answer-board {
+  justify-self: start;
+  max-width: 100%;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-chip);
+}
+.room-asked-item > :last-child {
+  text-align: right;
+  font-size: var(--fs-body);
+}
+
+
+/* ---- figures ------------------------------------------------------------------ */
+
+/* The one figure that answers a part's question: 30px in the open-zero face. */
+.room-figure {
+  font-size: var(--fs-kpi);
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+/* The class's answer counts are the live-coding screen's main data element. */
+.room-figure-data {
+  color: var(--data);
+}
+
+/* ---- lobby: who is in (the largest block) beside the way in ------------------- */
+
+.room-lobby {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: var(--gap);
+  align-items: stretch;
+}
+.room-joined {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.room-joined-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  padding: var(--pad) var(--pad) 0;
+}
+.room-joined-title {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  font-size: var(--fs-read);
+  font-weight: 500;
+}
+.room-joined-next {
+  margin-left: auto;
+}
+/* Fills the row's height: the empty part is where the next names arrive. */
+.room-joined-body {
+  flex: 1;
+  padding: var(--space-5) var(--pad) var(--pad);
+}
+.room-names {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(calc(var(--space-7) * 2.5), 1fr));
+  gap: var(--space-2) var(--space-3);
+  font-size: var(--fs-read);
+  font-weight: 500;
+}
+.room-names li {
+  min-width: 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  animation: room-arrive var(--motion) var(--ease);
+}
+@keyframes room-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(var(--space-1));
+  }
+}
+
+/* The way in, on a strip of board: the address, the code in the six slots the join screen has, the QR code. */
+.room-join {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  min-width: 0;
+  padding: var(--pad);
+  border-radius: var(--radius-panel);
+  background: var(--board);
+  color: var(--chalk);
+}
+.room-join-host {
+  font-size: var(--fs-lead);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.room-slots {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+}
+.room-slot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: var(--space-2);
+  border-bottom: 2px solid var(--chalk-muted);
+  font-family: var(--font-code);
+  font-size: var(--fs-slot);
+  font-weight: 600;
+  line-height: 1;
+}
+/* Pushed to the foot, so a stretched strip keeps its spare height between the code and the QR code. */
+.room-join-qr {
+  width: 100%;
+  max-width: calc(var(--space-7) * 4.5);
+  aspect-ratio: 1;
+  margin-top: auto;
+  align-self: center;
+  border-radius: var(--radius-card);
+  background: var(--chalk);
+}
+
+/* ---- survey part: one figure and its meter ------------------------------------ */
+
+.room-survey .panel-head h1 {
+  font-size: var(--fs-read);
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.room-survey-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding-top: var(--space-6);
+}
+.room-survey-line {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+/* The screen's one figure, set large at a regular weight: read from across the lectern. */
+.room-survey-line .count-big {
+  font-size: calc(var(--fs-display) * 2);
+  font-weight: 400;
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+}
+.room-survey-line .count-of {
+  font-size: var(--fs-lead);
+  font-weight: 500;
+  color: var(--muted);
+}
+.room-survey-scale {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.room-survey-scale .meter {
+  flex: 1;
+  height: var(--space-3);
+  border-radius: var(--radius-button);
+}
+.room-survey-scale .meter span {
+  border-radius: var(--radius-button);
+}
+.room-survey-end {
+  font-size: var(--fs-body);
+  color: var(--muted);
+}
+
+/* ---- presentation: the slide the room sees, large; next and the notes beside ---- */
+
+.pres {
+  --pres-height: calc(100dvh - var(--topbar-offset, var(--topbar-height)) - var(--space-6) - var(--space-5));
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(calc(var(--space-7) * 4.5), 1fr);
+  gap: var(--space-5);
+  align-items: start;
+}
+.pres-stage {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+/* As wide as the column, as tall as the window leaves under the bar. */
+.pres-current {
+  height: auto;
+  max-height: calc(var(--pres-height) - var(--control-height) - var(--space-3));
+  aspect-ratio: var(--slide-aspect);
+}
+.pres-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+}
+.pres-count {
+  font-size: var(--fs-read);
+  font-weight: 500;
+  white-space: nowrap;
+}
+.pres-nav {
+  display: flex;
+  gap: var(--space-2);
+  margin-left: auto;
+}
+.pres-nav .btn {
+  min-width: calc(var(--space-7) + var(--space-5));
+}
+/* Live drawing sits with Back and Next, at the bar's right end. */
+.pres-draw {
+  margin-left: auto;
+}
+.pres-draw + .pres-nav {
+  margin-left: 0;
+}
+/* Next, then the notes; a long note scrolls inside, so the slide and the buttons stay on one screen. */
+.pres-side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  max-height: var(--pres-height);
+  min-width: 0;
+}
+.pres-label {
+  margin-bottom: var(--space-2);
+  font-size: var(--fs-body);
+  font-weight: 500;
+  color: var(--muted);
+}
+.pres-next {
+  flex: none;
+}
+/* Never taller than a third of the screen, so a portrait deck's next slide stays smaller than the current one;
+   held under its label. */
+.pres-preview {
+  height: auto;
+  max-height: calc(var(--pres-height) / 3);
+  aspect-ratio: var(--slide-aspect);
+  justify-items: start;
+}
+/* After the last slide: the preview's frame, dashed, with one sentence in it. */
+.pres-end {
+  display: grid;
+  place-items: center;
+  aspect-ratio: var(--slide-aspect, 16 / 9);
+  max-height: calc(var(--pres-height) / 3);
+  padding: var(--space-4);
+  border: 1px dashed var(--control);
+  border-radius: var(--radius-card);
+  color: var(--muted);
+  text-align: center;
+}
+.pres-notes {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.pres-notes-text {
+  min-height: 0;
+  overflow-y: auto;
+  font-size: var(--fs-read);
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* ---- live coding: the board on the left, the class on the right --------------- */
+
+.room-coding {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: var(--gap);
+  align-items: start;
+}
+.room-code,
+.room-class {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.room-code {
+  gap: var(--space-3);
+}
+.room-class {
+  gap: var(--gap);
+}
+.room-code .editor .cm-editor {
+  min-height: calc(var(--space-7) * 7);
+  max-height: calc(100vh - var(--topbar-offset, var(--topbar-height)) - var(--space-7) * 4);
+}
+/* The prepared example on screen, above the code: its label and picker on one line. */
+.room-example {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.room-example-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
+}
+.room-example-select {
+  flex: 0 1 calc(var(--space-6) * 8);
+  width: auto;
+  min-width: 0;
+}
+.room-example-status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.room-example-error {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.room-run {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+.room-save {
+  font-size: var(--fs-body);
+}
+.room-save {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--muted);
+}
+.room-save-failed {
+  color: var(--text);
+  font-weight: 500;
+}
+
+/* The code is a small copy of the projector's code area: the board inside is the projector's size, set the way
+   the projector sets its code (proj-codeblock: the gap's rule, a 3em gutter, no padding above the first line),
+   and scaled down whole to the laptop's width. So the same lines show, cut off at the same place. */
+/* The board and its toolbar are one object: a tonal strip across the board's top edge, the board under it. */
+.room-board-frame {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.room-board-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  min-height: calc(var(--control-height) + var(--space-3));
+  padding: var(--space-2);
+  border-radius: var(--radius-card) var(--radius-card) 0 0;
+  background: var(--panel);
+}
+/* The prepared example's picker takes the toolbar's first line; Run and the code size share the second. */
+.room-board-head > .room-example {
+  flex: 1 1 100%;
+  padding-top: var(--space-2);
+}
+.room-zoom {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-left: auto;
+}
+.room-zoom-step {
+  min-width: var(--control-height);
+  padding: 0;
+  justify-content: center;
+}
+.room-zoom-step > span {
+  font-size: 1.3em;
+  line-height: 1;
+}
+.room-zoom-size {
+  min-width: 9ch;
+  text-align: center;
+  font-size: var(--fs-body);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.room-zoom-none {
+  min-width: 0;
+  padding: 0 var(--space-2);
+}
+.room-zoom .btn-ghost[aria-pressed="true"] {
+  background: var(--surface);
+  font-weight: 600;
+}
+.room-board {
+  position: relative;
+  overflow: hidden;
+  border-radius: 0 0 var(--radius-card) var(--radius-card);
+  background: var(--board);
+}
+.room-board:focus-within {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+.room-board-inner {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+}
+.room-board .editor {
+  height: 100%;
+  border-radius: 0;
+}
+.room-board .editor:focus-within {
+  outline: 0;
+}
+.room-code .room-board .editor .cm-editor {
+  height: 100%;
+  min-height: 0;
+  max-height: none;
+  font-size: var(--proj-code);
+}
+/* Long lines are cut off at the edge, as on the projector; the board still follows the cursor sideways. */
+.room-board .editor .cm-scroller {
+  overflow-x: hidden;
+  line-height: var(--proj-code-leading);
+}
+.room-board .editor .cm-content {
+  padding: 0;
+}
+.room-board .editor .cm-line {
+  padding: 0 var(--space-5) 0 0;
+}
+.room-board .editor .cm-gutters {
+  border-left: var(--space-1) solid transparent;
+}
+.room-board .editor .cm-lineNumbers .cm-gutterElement {
+  min-width: 3em;
+  padding: 0 var(--space-4) 0 0;
+}
+/* The caret is drawn at the laptop's size, not the projector's: scaled down with the board it would vanish. */
+.room-board .editor .cm-cursor {
+  border-left-width: calc(2px / var(--board-scale, 1));
+}
+/* The class's gap, as the projector shows it: a chalk-yellow band. */
+.room-board .cm-gap-row {
+  background: rgb(var(--heat) / 0.25);
+  color: var(--gap-chalk);
+  font-weight: 600;
+}
+
+/* Picking the line answers go after: the line numbers are buttons. The chosen line is the gap's anchor:
+   a chalk-yellow band with the chalk-yellow rule under it, where the class's line will go. */
+.editor.pick-lines .cm-lineNumbers .cm-gutterElement {
+  cursor: pointer;
+}
+.editor.pick-lines .cm-lineNumbers .cm-gutterElement:hover {
+  color: var(--chalk);
+  text-decoration: underline;
+}
+/* Lines the class asked to have explained: a rule at the left edge, stronger the more students asked.
+   No fill, so it never reads as the line the answers go after (the yellow band). */
+.editor .cm-line.cm-asked-line {
+  box-shadow: inset 3px 0 0 rgb(var(--heat) / var(--asked, 0.5)); /* taste-skill-ignore: a rule, as the marked line's */
+}
+/* An inset rule, not a shadow: a border would change the line box CodeMirror measures. */
+.editor .cm-line.cm-marked-line {
+  background: rgb(var(--heat) / 0.14);
+  box-shadow: inset 0 -2px 0 var(--gap-chalk); /* taste-skill-ignore */
+}
+.editor .cm-gutterElement.cm-marked-gutter {
+  color: var(--gap-chalk);
+  font-weight: 600;
+  box-shadow: inset 0 -2px 0 var(--gap-chalk); /* taste-skill-ignore */
+}
+
+/* Asking the class */
+.room-ask-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.room-ask-row {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+/* Where the answers go: the cursor's line, read out beside Ask (it follows the cursor, nothing to type). */
+.room-ask-row {
+  align-items: center;
+  justify-content: space-between;
+}
+.room-ask-line {
+  font-size: var(--fs-body);
+}
+.room-ask-line-n {
+  font-weight: 600;
+}
+
+/* How many lines each student can write: the label, and the stepper at the row's far end. While the
+   class answers the same row stays, so the teacher can give more without asking again. */
+.room-lines {
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+/* While the class answers: live, so the panel takes the signal's 2px edge (like a "Needs you" tile). */
+.room-live {
+  border: 2px solid var(--signal);
+}
+.room-live-head {
+  justify-content: flex-start;
+}
+.room-live-body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
+}
+.room-prompt {
+  font-size: var(--fs-lead);
+  font-weight: 500;
+  line-height: 1.35;
+}
+.room-live-count {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.room-count-line {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.room-count-of {
+  font-size: var(--fs-read);
+  font-weight: 500;
+}
+.room-count-end {
+  margin-left: auto;
+}
+
+/* What the class wrote: each answer with its count, the share of the class as a thin bar in the data hue. */
+.room-hidden {
+  font-size: var(--fs-body);
+  font-weight: 400;
+}
+.room-answers-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+.room-answers-ask {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+}
+.room-answers-prompt {
+  font-size: var(--fs-read);
+  font-weight: 500;
+}
+.room-answer-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.room-answer-list {
+  display: flex;
+  flex-direction: column;
+}
+/* The count in a fixed slot on the left, so every answer's code starts on one edge. */
+.room-answer {
+  display: grid;
+  grid-template-columns: calc(var(--space-6) + var(--space-2)) minmax(0, 1fr);
+  gap: var(--space-4);
+  padding: var(--space-4) 0;
+  border-top: 1px solid var(--rule);
+}
+.room-answer:first-child {
+  padding-top: var(--space-2);
+  border-top: 0;
+}
+/* As tall as one line of code on its strip, so the figure sits level with the code it counts. */
+.room-answer-count {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  height: calc(var(--fs-code) * 1.65 + var(--space-3) * 2);
+  font-size: var(--fs-kpi);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+.room-answer-main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+.answer-board {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-card);
+  background: var(--board);
+  color: var(--chalk);
+  overflow-x: auto;
+}
+/* On the projector now: outlined in the gap's chalk yellow, as the projector frames it. */
+.answer-board.is-spotlight {
+  outline: 2px solid var(--gap-chalk);
+  outline-offset: -2px;
+}
+/* A share at its true ratio, no track; a zero has no stub. */
+.room-share {
+  display: block;
+  height: var(--space-1);
+}
+.room-share span {
+  display: block;
+  height: 100%;
+  border-radius: calc(var(--space-1) / 2);
+  background: var(--data);
+  transition: width var(--motion) var(--ease);
+}
+.room-answer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+/* Shown on the projector: the toggle reads as pressed (the grey step), beside the board's chalk-yellow frame. */
+.room-answer-actions .btn-ghost[aria-pressed="true"] {
+  background: var(--raised);
+}
+/* The group's verdict closes the row, on the far edge. */
+.room-answer-status {
+  margin-left: auto;
+}
+/* A ghost action at the row's start lines its text up with the code strip's edge above it. */
+.room-answer-actions > .btn-ghost:first-child {
+  margin-left: calc(-1 * var(--space-3));
+}
+.room-group-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
+}
+.room-group-head h4 {
+  font-size: var(--fs-body);
+  font-weight: 500;
+}
+.room-group-why {
+  max-width: var(--measure);
+  font-size: var(--fs-body);
+}
+.room-group-bug {
+  padding-left: var(--space-3);
+  border-left: 3px solid var(--text);
+  font-size: var(--fs-body);
+  font-weight: 500;
+}
+.room-every summary {
+  padding: var(--space-2) 0;
+  cursor: pointer;
+  font-size: var(--fs-body);
+  font-weight: 500;
+}
+.room-every summary .muted {
+  margin-left: var(--space-2);
+  font-weight: 400;
+}
+
+/* ---- projector: all board, read from the back of the hall ---------------------- */
+
+.proj {
+  --proj-code: var(--fs-projector-code);
+  --proj-title: var(--fs-projector-title);
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  min-height: 0;
+  overflow: hidden;
+  padding: var(--space-6) var(--space-7);
+}
+/* A full-screen projector at 1920: everything a step larger for the back rows. */
+@media (min-width: 1600px) {
+  .proj {
+    --proj-code: calc(var(--fs-projector-code) * 1.25);
+    --proj-title: calc(var(--fs-projector-title) * 1.2);
+  }
+}
+.proj-quiet {
+  align-items: center;
+  justify-content: center;
+}
+.proj-note {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  font-size: var(--proj-title);
+  font-weight: 600;
+  color: var(--chalk-muted);
+}
+.proj-title {
+  font-size: var(--proj-title);
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+/* Presentation: the slide is the whole screen, letterboxed on the board; no edge, no corners. */
+.proj-slide {
+  padding: 0;
+}
+.proj-slide .slide-view {
+  flex: 1;
+  height: auto;
+}
+.proj-slide .slide-frame {
+  border-radius: 0;
+  outline: 0;
+}
+.proj-slide .slide-frame.is-blank {
+  background: var(--board);
+}
+.proj-slide .slide-state {
+  gap: var(--space-4);
+  font-size: var(--proj-title);
+  font-weight: 600;
+  color: var(--chalk-muted);
+}
+.proj-slide .slide-slow {
+  top: var(--space-5);
+  right: var(--space-5);
+  background: var(--board-raised);
+  color: var(--chalk-muted);
+}
+
+/* Lobby: SDU's logo large at the top, light on the board; under it the address, the code in slots
+   (as on the student's join screen) and the count, with the QR code beside. */
+.proj-lobby {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+/* The logo is black; on the board it is drawn light (SDU's own negative), at the chalk's tone. */
+.proj-sdu {
+  flex: none;
+  align-self: flex-start;
+  width: auto;
+  height: clamp(var(--space-7), 9vh, calc(var(--space-7) * 1.75));
+  filter: brightness(0) invert(0.91);
+}
+.proj-lobby-main {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-7);
+}
+.proj-join {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  min-width: 0;
+}
+.proj-join .proj-title {
+  color: var(--chalk-muted);
+}
+.proj-host {
+  font-size: var(--proj-title);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.proj-slots {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: var(--space-3);
+  width: max-content;
+  max-width: 100%;
+}
+.proj-slot {
+  display: flex;
+  justify-content: center;
+  padding: 0 var(--space-1) var(--space-3);
+  border-bottom: var(--space-1) solid var(--chalk-muted);
+  font-family: var(--font-code);
+  font-size: var(--fs-projector-huge);
+  font-weight: 600;
+  line-height: 1;
+}
+.proj-joined {
+  font-size: var(--proj-title);
+  font-weight: 700;
+}
+.proj-joined .num {
+  font-weight: 800;
+}
+.proj-qr {
+  flex: none;
+  width: min(34vw, 66vh);
+  height: auto;
+  border-radius: var(--radius-card);
+}
+
+/* Every screen but the lobby: SDU's logo at the left foot, the address and the join code at the right,
+   so the logo and the way in never leave the board. On a slide it is a band of board under the picture. */
+.proj-strip {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-6);
+  padding-top: var(--space-4);
+}
+.proj-slide .proj-strip {
+  padding: var(--space-3) var(--space-6);
+}
+.proj-strip-sdu {
+  flex: none;
+  width: auto;
+  height: clamp(var(--space-5), 4.5vh, var(--space-7));
+  filter: brightness(0) invert(0.91);
+}
+.proj-strip-join {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-5);
+  min-width: 0;
+  white-space: nowrap;
+}
+.proj-strip-host {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: calc(var(--proj-title) * 0.6);
+  font-weight: 600;
+  color: var(--chalk-muted);
+}
+.proj-strip-code {
+  font-family: var(--font-code);
+  font-size: var(--proj-title);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.08em;
+}
+
+/* Live coding: the question and its count, then the code with the gap marked. */
+.proj-coding {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+.proj-ask {
+  flex: none;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-6);
+}
+.proj-prompt {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-4);
+  font-size: var(--proj-title);
+  font-weight: 700;
+  line-height: 1.2;
+}
+.proj-prompt .live-dot {
+  width: var(--space-4);
+  height: var(--space-4);
+  align-self: center;
+}
+/* A code chip on the board is one step lighter, or it vanishes into the board. */
+.proj-prompt code {
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-chip);
+  background: var(--board-raised);
+  font-size: 0.9em;
+  font-weight: 400;
+}
+.proj-answers {
+  flex: none;
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  font-size: var(--fs-title);
+  font-weight: 600;
+  color: var(--chalk-muted);
+  white-space: nowrap;
+}
+.proj-answers .num {
+  font-size: var(--proj-title);
+  font-weight: 800;
+  color: var(--chalk);
+}
+.proj-closed {
+  align-self: center;
+  padding: var(--space-1) var(--space-3);
+  border: 2px solid var(--chalk-muted);
+  border-radius: var(--radius-chip);
+  line-height: 1.2;
+}
+.proj-code-area {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scroll-behavior: smooth;
+}
+.proj-codeblock {
+  padding: 0;
+  font-size: var(--proj-code);
+  background: transparent;
+}
+/* The gap: the chalk-yellow band (the heat wash CodeBlock lays on it) with a chalk-yellow rule at its left.
+   Every line keeps the rule's width, so the numbers stay on one edge. */
+.proj-codeblock .code-line {
+  border-left: var(--space-1) solid transparent;
+}
+/* Zoomed: line height follows the size (set with it), and the output steps down to a fixed size,
+   so a fitted program has the height it needs and fitting can't chase its own output. */
+.proj-code-area .proj-codeblock {
+  line-height: var(--proj-code-leading, 1.65);
+}
+.proj-code-area .proj-codeblock .code-line {
+  min-height: calc(var(--proj-code-leading, 1.65) * 1em);
+}
+.proj-zoomed .proj-output {
+  font-size: var(--fs-read);
+}
+.proj-codeblock .code-line:has(.proj-gap-no) {
+  border-left-color: var(--gap-chalk);
+}
+.proj-gap-no {
+  color: var(--gap-chalk);
+  font-weight: 600;
+}
+/* Room for two-digit line numbers at projector size, clear of the gap's rule. */
+.proj-codeblock .code-gutter {
+  width: calc(var(--proj-code) * 3);
+}
+.proj-codeblock .code-line:has(.proj-gap-no) .tok-comment {
+  color: var(--chalk);
+  font-style: normal;
+}
+/* An answer from the class, framed as the gap it was written for. */
+.proj-spot {
+  flex: none;
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-5);
+  padding: var(--space-4) var(--space-5);
+  border-left: var(--space-1) solid var(--gap-chalk);
+  border-radius: 0 var(--radius-card) var(--radius-card) 0;
+  background: rgb(var(--heat) / 0.14);
+}
+.proj-spot-label {
+  flex: none;
+  font-size: var(--fs-title);
+  font-weight: 600;
+  color: var(--chalk);
+}
+.proj-output {
+  flex: none;
+  max-height: 30vh;
+  overflow: auto;
+  margin: 0;
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius-card);
+  background: var(--board-raised);
+  font-size: var(--proj-code);
+  white-space: pre-wrap;
+}
+/* A compile error: the chalk rule the board uses for errors. */
+.proj-output-error {
+  border-left: var(--space-1) solid var(--chalk);
+  border-radius: 0 var(--radius-card) var(--radius-card) 0;
+  font-weight: 600;
+}
+
+/* Exercises and survey: one count, huge, and its share as a chalk meter on a visible track. */
+.proj-count {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-5);
+}
+.proj-big {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  column-gap: var(--space-5);
+  font-size: var(--fs-projector-huge);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+.proj-of {
+  color: var(--chalk-muted);
+}
+.proj-what {
+  font-size: var(--proj-title);
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.proj-meter {
+  height: var(--space-4);
+  border-radius: var(--space-2);
+  background: var(--board-rule);
+  overflow: hidden;
+}
+.proj-meter span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--chalk);
+  transition: width var(--motion) var(--ease);
+}
+
+/* ---- narrower screens ------------------------------------------------------------ */
+
+/* Live coding keeps the code in view while the answers scroll, when the window is tall enough to hold it. */
+@media (min-width: 1101px) and (min-height: 760px) {
+  .room-code {
+    position: sticky;
+    top: calc(var(--topbar-offset, var(--topbar-height)) + var(--space-5));
+  }
+  .room-output pre {
+    max-height: calc(var(--space-7) * 2.5);
+    overflow: auto;
+  }
+}
+
+@media (max-width: 1100px) {
+  .room-lobby,
+  .room-coding {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* A tablet or half a laptop screen: the slide takes the width; next and the notes sit side by side under it. */
+@media (max-width: 900px) {
+  .pres {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pres-side {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    max-height: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .pres-side {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .room-joined-next {
+    flex-basis: 100%;
+    margin-left: 0;
+  }
+  .room-every summary {
+    padding: var(--space-3) 0;
+  }
+  /* No room for the verdict at the row's end: it leads the row instead of dangling under it. */
+  .room-answer-status {
+    order: -1;
+    flex-basis: 100%;
+    margin-left: 0;
+  }
+}
+
+/* Full screen, top right, above the drawing: board-raised, wakes with the mouse and fades when it rests. */
+.proj-fullscreen {
+  position: fixed;
+  top: var(--space-4);
+  right: var(--space-4);
+  z-index: 10;
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: var(--board-raised);
+  color: var(--chalk-muted);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity var(--motion) var(--ease), color var(--motion-fast) var(--ease), background-color var(--motion-fast) var(--ease);
+}
+.proj-fullscreen.is-awake,
+.proj-fullscreen:hover,
+.proj-fullscreen:focus-visible {
+  opacity: 1;
+}
+.proj-fullscreen:hover {
+  background: var(--board-rule);
+  color: var(--chalk);
+}
+.proj-fullscreen:active {
+  transform: scale(0.94);
+}
+
+/* ---- the projector's live drawing, and its mirror in the drawing modal ---------------------------- */
+
+/* Live coding: the drawing covers the projector's whole screen, the surface the teacher draws on. */
+.proj-ink {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+/* The mirror jumps, never glides; so does a projector following the teacher's scroll, line for line. */
+.proj-mirror .proj-code-area,
+.proj-following .proj-code-area {
+  scroll-behavior: auto;
+}
+
+/* ---- live drawing: the whole screen, the projector's picture on the board under one bar of tools ---- */
+
+.draw {
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--board);
+  color: var(--text);
+  font-size: var(--fs-body);
+}
+.draw[open] {
+  display: block;
+}
+/* Focused on opening so the keys reach it; the bar and the surface show what's chosen, not a ring round the screen. */
+.draw:focus-visible {
+  outline: 0;
+}
+.draw::backdrop {
+  background: var(--board);
+}
+.draw-shell {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  height: 100%;
+}
+
+/* The bar: where and whether it's live on the left, the tools and colours in the middle, the actions on the
+   right. The two sides share the rest equally, so the tools stand centred over the surface. */
+.draw-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-5);
+  min-height: calc(var(--topbar-height) + var(--space-4));
+  padding: var(--space-2) var(--space-5);
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+.draw-id {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: max-content;
+}
+.draw-title {
+  font-size: var(--fs-section);
+  font-weight: 600;
+  line-height: 1.2;
+}
+.draw-where {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--fs-small);
+  color: var(--muted);
+  white-space: nowrap;
+}
+.draw-status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: 600;
+}
+.draw-status-open {
+  color: var(--text);
+}
+.draw-status .spinner {
+  width: var(--space-3);
+  height: var(--space-3);
+}
+.draw-pick {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+/* The tools: the segmented control's track; the tool in hand is its white step. The key sits in the corner. */
+.draw-tools {
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: var(--radius-control);
+  background: var(--raised);
+}
+.draw-tool {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: calc(var(--space-6) + var(--space-1));
+  height: var(--space-6);
+  border: 1px solid transparent;
+  border-radius: var(--radius-chip);
+  background: transparent;
+  color: var(--muted);
+  transition:
+    background-color var(--motion-fast) var(--ease),
+    border-color var(--motion-fast) var(--ease),
+    color var(--motion-fast) var(--ease);
+}
+.draw-tool:hover:not([aria-pressed="true"]) {
+  color: var(--text);
+}
+.draw-tool:active {
+  transform: translateY(1px);
+}
+.draw-tool[aria-pressed="true"] {
+  border-color: var(--control);
+  background: var(--surface);
+  color: var(--text);
+}
+.draw-key {
+  position: absolute;
+  right: var(--space-1);
+  bottom: 1px;
+  font-size: var(--fs-small);
+  font-weight: 600;
+  line-height: 1;
+  color: var(--muted);
+}
+.draw-tool[aria-pressed="true"] .draw-key {
+  color: var(--text);
+}
+
+/* The colours: the ink itself in a small square; the chosen one ringed in ink. */
+.draw-colors {
+  display: flex;
+  gap: var(--space-1);
+}
+.draw-color {
+  display: grid;
+  place-items: center;
+  width: calc(var(--space-6) - var(--space-2));
+  height: calc(var(--space-6) - var(--space-2));
+  border: 2px solid transparent;
+  border-radius: var(--radius-control);
+  background: transparent;
+  transition: border-color var(--motion-fast) var(--ease), background-color var(--motion-fast) var(--ease);
+}
+.draw-color:hover:not([aria-checked="true"]) {
+  background: var(--raised);
+}
+.draw-color[aria-checked="true"] {
+  border-color: var(--text);
+}
+.draw-swatch {
+  width: calc(var(--space-5) - var(--space-1));
+  height: calc(var(--space-5) - var(--space-1));
+  border-radius: var(--radius-chip);
+}
+
+.draw-actions {
+  flex: 1 1 0;
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  min-width: max-content;
+}
+
+/* The surface: the projector's picture on the board, as large as the screen leaves. */
+.draw-stage {
+  position: relative;
+  display: grid;
+  min-height: 0;
+  padding: var(--space-5);
+  background: var(--board);
+}
+.draw-slide {
+  min-height: 0;
+}
+/* As on the projector: the slide's own edges on the board, no frame of its own. */
+.draw-slide .slide-frame {
+  border-radius: 0;
+  outline: 0;
+}
+.draw-slide .slide-frame.is-blank {
+  background: var(--board-raised);
+}
+.draw-slide .slide-state {
+  color: var(--chalk-muted);
+}
+.draw-mirror-room {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+}
+/* The projector's screen, scaled down: its edge in the board's rule, so it stands apart from the stage. */
+.draw-mirror {
+  position: relative;
+  overflow: hidden;
+  outline: 1px solid var(--board-rule);
+}
+.draw-mirror-frame {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border: 0;
+  background: var(--board);
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+.draw-over {
+  position: absolute;
+  inset: 0;
+}
+
+/* Where the hand draws. The pointer and the eraser are drawn on the surface, so the cursor steps aside. */
+.ink-capture {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+  cursor: crosshair;
+}
+.ink-capture[data-tool="pointer"],
+.ink-capture[data-tool="eraser"] {
+  cursor: none;
+}
+/* The teacher's own dot is the cursor, drawn at the mouse: it doesn't glide, as any lag would show. */
+.draw .ink-pointer {
+  transition: none;
+}
+.ink-capture[aria-disabled="true"] {
+  cursor: not-allowed;
+}
+
+/* Paused or full: one line floating at the top of the surface. */
+.draw-chip {
+  position: absolute;
+  top: calc(var(--space-5) + var(--space-3));
+  left: 50%;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  max-width: calc(100% - 2 * var(--space-6));
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 600;
+  box-shadow: 0 8px 24px rgb(14 19 16 / 0.25);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+/* Live coding without a projector yet: the way to open one, in chalk on the board. */
+.draw-empty {
+  place-self: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  color: var(--chalk);
+  font-size: var(--fs-read);
+  text-align: center;
+}

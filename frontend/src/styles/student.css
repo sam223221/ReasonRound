@@ -1,0 +1,1060 @@
+/* The student's working screen: the shell under the top bar, live coding and the exercise block.
+   Every value resolves to a token in tokens.css (see DESIGN.md). Classes of this area carry the st- prefix;
+   the block at the end holds older shared classes other areas still use, kept as they were. */
+
+/* The live-coding wait state (no question asked yet): one statement. */
+.lobby {
+  padding-top: var(--space-7);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+
+/* ---- shell ---------------------------------------------------------------------- */
+
+.student-page {
+  display: flex;
+  flex-direction: column;
+  /* Cards for tests, messages and results: the panel's tone on the white page; white inside the task's panel. */
+  --st-card: var(--panel);
+}
+/* Tasks and live coding are two panes (the work beside the board), so they take the wide column;
+   the top bar reads the same --page-width and keeps one left edge with the page. */
+.app-student.st-wide {
+  --page-width: var(--page-width-wide);
+}
+
+/* "New message on task 5": a link-like ghost button in the top bar. */
+.st-unread {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: var(--space-1);
+}
+
+/* Messages opened from that notice outside the exercises. */
+.st-inbox {
+  margin-bottom: var(--space-6);
+}
+.st-inbox .panel-head .btn-ghost {
+  margin-right: calc(-1 * var(--space-2));
+}
+.st-inbox-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--pad);
+}
+.st-inbox-item + .st-inbox-item {
+  border-top: 1px solid var(--rule);
+}
+.st-inbox-task {
+  font-size: var(--fs-body);
+  font-weight: 500;
+  color: var(--muted);
+}
+
+/* ---- presentation: the teacher's slide, as large as the screen allows --------------- */
+
+.st-slide {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+/* The slide's shape, up to the window's height under the top bar (the count still shows). */
+.st-slide .slide-view {
+  height: auto;
+  max-height: calc(100dvh - var(--topbar-offset, var(--topbar-height)) - var(--space-6) - var(--space-7));
+  aspect-ratio: var(--slide-aspect);
+}
+.st-slide-count {
+  font-size: var(--fs-body);
+  color: var(--muted);
+  text-align: center;
+}
+
+/* ---- the exercise block: strip, task, Back / Next ----------------------------------- */
+
+.st-tasks {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+}
+
+.st-progress {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+  min-width: 0;
+}
+.st-count {
+  font-weight: 500;
+  white-space: nowrap;
+}
+.st-all {
+  font-size: var(--fs-body);
+  font-weight: 500;
+  color: var(--positive);
+  white-space: nowrap;
+}
+
+/* One rounded segment per task, across the row. Open: a grey step. Right (code that passes, the
+   correct option): green. Handed in without being marked right (an open answer, a wrong option, code
+   that fails): mid grey ink. The current task: ink, and a little taller (its own Done pill says whether
+   it is done). Each segment is a full control's height to press. */
+.st-strip {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: var(--space-1);
+  flex: 1;
+  min-width: calc(var(--space-6) * 5);
+}
+.st-cell {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: var(--control-height);
+  padding: 0 1px;
+  border: 0;
+  background: transparent;
+}
+.st-cell::before {
+  content: "";
+  display: block;
+  width: 100%;
+  height: var(--space-2);
+  border-radius: var(--radius-button);
+  background: var(--raised-hover);
+  transition:
+    background-color var(--motion-fast) var(--ease),
+    height var(--motion-fast) var(--ease);
+}
+.st-cell:hover::before {
+  height: calc(var(--space-2) + var(--space-1));
+  background: var(--control);
+}
+.st-cell.passed::before,
+.st-cell.correct::before {
+  background: var(--positive);
+}
+.st-cell.done::before,
+.st-cell.submitted::before {
+  background: color-mix(in srgb, var(--text) 45%, var(--raised));
+}
+.st-cell[aria-current="step"]::before {
+  height: calc(var(--space-2) + var(--space-1));
+  background: var(--text);
+}
+.st-cell:focus-visible {
+  outline-offset: 0;
+}
+
+.st-nav {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+/* ---- one task, and live coding: head, board, work ------------------------------------ */
+
+.st-task {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+/* A task without code has no board: one column at the reading width. */
+.st-task:not(.st-split) {
+  max-width: var(--page-width-student);
+}
+.st-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "head"
+    "board"
+    "work";
+  gap: var(--space-5);
+  align-items: start;
+}
+.st-head {
+  grid-area: head;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+.st-title-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+.st-title-row .pill {
+  margin-top: var(--space-1);
+}
+/* A task's title or the teacher's question: below the app's page title, because a question can run long
+   and carries code. */
+.st-title {
+  font-size: clamp(var(--fs-title) * 0.72, 2.2vw, var(--fs-title) * 0.84);
+  line-height: 1.2;
+  text-wrap: balance;
+}
+.st-title > code {
+  padding: 0.04em 0.3em;
+  font-size: 0.82em;
+}
+.st-prompt {
+  max-width: var(--measure);
+  font-size: var(--fs-lead);
+  line-height: 1.5;
+}
+.st-board {
+  grid-area: board;
+  min-width: 0;
+}
+.st-work {
+  grid-area: work;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+/* The editable gap: a chalk-yellow band with a 2px chalk-yellow rule on its left. CodeMirror pads a line
+   6px on the left; the rule takes 2px of that, so the code in the gap stays in line with the rest. */
+.gap-editor .cm-editor {
+  max-height: 70vh;
+}
+.gap-editor .cm-line.cm-gap {
+  padding-left: var(--space-1);
+  border-left: 2px solid var(--gap-chalk);
+  background: rgb(var(--heat) / 0.16);
+}
+.gap-editor .cm-content {
+  caret-color: var(--chalk);
+}
+
+/* ---- answering ---------------------------------------------------------------------- */
+
+.st-options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.st-option {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  min-height: calc(var(--row-height) + var(--space-2));
+  padding: calc(var(--space-3) + 2px) var(--space-4);
+  border: 1px solid var(--control);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  cursor: pointer;
+  transition:
+    border-color var(--motion-fast) var(--ease),
+    background-color var(--motion-fast) var(--ease);
+}
+.st-option:hover {
+  border-color: var(--text);
+}
+/* Chosen: a 2px ink edge and the pale data tint (the padding gives back the extra pixel, so nothing moves). */
+.st-option.on {
+  padding: calc(var(--space-3) + 1px) calc(var(--space-4) - 1px);
+  border: 2px solid var(--text);
+  background: var(--data-pale);
+}
+.st-option input {
+  flex: none;
+  width: calc(var(--space-4) + 2px);
+  height: calc(var(--space-4) + 2px);
+  margin: 2px 0 0;
+  accent-color: var(--text);
+}
+.st-option:has(input:focus-visible) {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+.st-options[aria-invalid="true"] .st-option {
+  border-color: var(--text);
+}
+
+.st-field-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.st-counter {
+  font-size: var(--fs-small);
+  color: var(--muted);
+}
+
+.st-status {
+  color: var(--positive);
+  font-weight: 500;
+}
+.st-quiet {
+  font-size: var(--fs-body);
+  color: var(--muted);
+}
+/* How many lines of the teacher's limit the answer uses, at the row's far end. Over it (the teacher
+   lowered the limit) it turns ink and semibold, like an error: the words say what is wrong. */
+.st-lines {
+  margin-left: auto;
+  font-size: var(--fs-body);
+  color: var(--muted);
+}
+.st-lines-over {
+  color: var(--text);
+  font-weight: 600;
+}
+
+/* ---- did I get it right ------------------------------------------------------------- */
+
+.st-live:empty {
+  display: none;
+}
+/* The verdict of a choice: the word first, then why, then the feedback, behind one rule
+   (green when right, ink when not: pass/fail is green against ink, never red). */
+.st-result {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-5);
+  border-left: 3px solid var(--text);
+  border-radius: 0 var(--radius-card) var(--radius-card) 0;
+  background: var(--st-card);
+}
+.st-result.st-right {
+  border-left-color: var(--positive);
+}
+.st-verdict {
+  font-size: var(--fs-lead);
+  font-weight: 500;
+  line-height: 1.3;
+}
+.st-right .st-verdict {
+  color: var(--positive);
+}
+.st-explanation {
+  max-width: var(--measure);
+}
+.st-result .st-note {
+  margin-top: var(--space-1);
+  padding: var(--space-3) 0 0;
+  border-left: 0;
+  border-top: 1px solid var(--rule);
+}
+
+/* Messages to the student (feedback, hints, help replies): a card behind an ink rule, the source after the text.
+   The card is the panel's tone on the white page, and white inside the task's tonal panel (--st-card). */
+.st-notes,
+.st-hints {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.st-note {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-4) var(--space-5);
+  border-left: 2px solid var(--text);
+  border-radius: 0 var(--radius-card) var(--radius-card) 0;
+  background: var(--st-card);
+}
+.st-note-label {
+  font-size: var(--fs-body);
+  font-weight: 600;
+}
+.st-note-text {
+  max-width: var(--measure);
+}
+.st-note-source {
+  font-size: var(--fs-body);
+  color: var(--muted);
+}
+/* Waiting on a person: the same block, quiet, behind a grey rule. */
+.st-waiting {
+  padding: var(--space-4) var(--space-5);
+  border-left: 2px solid var(--control);
+  border-radius: 0 var(--radius-card) var(--radius-card) 0;
+  background: var(--st-card);
+  color: var(--muted);
+  font-weight: 500;
+}
+
+/* Tests and output of a code task. No surface of its own (it also sits in the lesson editor);
+   on the student's task it is a card. */
+.st-run {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.st-work .st-run {
+  padding: var(--space-4) var(--space-5) var(--space-3);
+  border-radius: var(--radius-card);
+  background: var(--st-card);
+}
+.st-run-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--space-5);
+}
+.st-running {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--fs-small);
+  font-weight: 500;
+  color: var(--muted);
+}
+.st-run[aria-busy="true"] .st-tests,
+.st-run[aria-busy="true"] .st-run-pre {
+  opacity: 0.55;
+}
+.st-tests {
+  display: flex;
+  flex-direction: column;
+}
+/* One row per test: a round mark, then its name. Not run yet: an empty ring. Passed: a green disc with a
+   tick. Failed: an ink disc with a cross. The word (Passed, Failed) stays in the mark for screen readers;
+   the shape carries it on screen, so it never rests on colour alone. */
+.st-test {
+  display: grid;
+  grid-template-columns: calc(var(--space-4) + 2px) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  padding: calc(var(--space-2) + 2px) 0;
+  border-top: 1px solid var(--rule);
+  font-size: var(--fs-body);
+}
+.st-test-mark {
+  position: relative;
+  width: calc(var(--space-4) + 2px);
+  height: calc(var(--space-4) + 2px);
+  border: 1.5px solid var(--control);
+  border-radius: 50%;
+  overflow: hidden;
+  color: transparent;
+  font-size: 0;
+}
+.st-test-mark.pass {
+  border-color: var(--positive);
+  background: var(--positive);
+}
+.st-test-mark.fail {
+  border-color: var(--text);
+  background: var(--text);
+}
+.st-test-mark.pass::after {
+  content: "";
+  position: absolute;
+  left: 5px;
+  top: 2px;
+  width: 4px;
+  height: 8px;
+  border: solid var(--surface);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.st-test-mark.fail::before,
+.st-test-mark.fail::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 2px;
+  height: 9px;
+  border-radius: 1px;
+  background: var(--surface);
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+.st-test-mark.fail::after {
+  transform: translate(-50%, -50%) rotate(-45deg);
+}
+.st-test-message {
+  grid-column: 2;
+  padding-left: var(--space-3);
+  border-left: 3px solid var(--text);
+  font-weight: 500;
+}
+.st-run-output {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+/* Ask the teacher: a small composer. */
+.st-ask {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius-card);
+  background: var(--st-card);
+}
+
+/* ---- live coding -------------------------------------------------------------------- */
+
+.st-answers {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.st-answer-line,
+.st-output {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.st-line .code-gutter {
+  display: none;
+}
+.st-line .code-line {
+  padding-left: var(--space-4);
+}
+
+/* ---- highlight-to-explain ------------------------------------------------------------ */
+
+.explain-host {
+  position: relative;
+  /* The panel's width; PANEL_WIDTH in ExplainPopover.tsx places it (380px). */
+  --st-explain-width: calc(var(--space-7) * 6 - var(--space-1));
+}
+/* Over the code: where a student looks for it. */
+.explain-bar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  margin-bottom: var(--space-2);
+}
+.explain-hint {
+  font-size: var(--fs-body);
+  font-weight: 500;
+}
+/* On a student's board the bar is the board's own top strip, so every board starts level with the title. */
+.st-board .explain-bar {
+  margin: 0;
+  padding: var(--space-2) var(--space-2) 0;
+  border-radius: var(--radius-card) var(--radius-card) 0 0;
+  background: var(--board);
+  color: var(--chalk);
+}
+.st-board .explain-bar + .code-block,
+.st-board .explain-bar + .editor {
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+.st-board .explain-bar + .code-block {
+  padding-top: var(--space-2);
+}
+.st-board .explain-bar + .editor .cm-content {
+  padding-top: var(--space-2);
+}
+.st-board .explain-bar-btn {
+  background: var(--board-raised);
+  color: var(--chalk);
+}
+.st-board .explain-bar-btn:hover:not(:disabled) {
+  background: var(--board-rule);
+}
+.st-board .explain-bar-btn:focus-visible {
+  outline-color: var(--chalk);
+}
+/* With the bar on top, the editor's focus ring would cut between bar and code: ring the whole board instead. */
+.st-board .explain-host:has(.explain-bar):has(.editor:focus-within) {
+  border-radius: var(--radius-card);
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+.st-board .explain-host:has(.explain-bar) .editor:focus-within {
+  outline: 0;
+}
+/* Next to a selection, on the board: chalk, so it stands out from the code it sits on. */
+.explain-btn {
+  position: absolute;
+  z-index: 6;
+  border-color: var(--chalk);
+  background: var(--chalk);
+  color: var(--board);
+}
+.explain-btn:hover:not(:disabled) {
+  border-color: var(--surface);
+  background: var(--surface);
+}
+.explain-btn:focus-visible {
+  outline-color: var(--chalk);
+}
+/* The one floating surface here, so the one shadow. */
+.explain-panel {
+  position: absolute;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  width: min(var(--st-explain-width), 100%);
+  padding: var(--space-4);
+  border: 1px solid var(--control);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 var(--space-3) var(--space-6) color-mix(in srgb, var(--text) 22%, transparent); /* taste-skill-ignore: it floats over the board */
+}
+.explain-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.explain-panel-head .btn-ghost {
+  margin-right: calc(-1 * var(--space-2));
+}
+.explain-wait {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--muted);
+}
+.explain-text {
+  line-height: 1.55;
+}
+
+/* What Explain does: an eye beside the bar's button, and the card it opens. */
+.explain-howto {
+  position: relative;
+  display: flex;
+}
+.explain-eye {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-height);
+  height: var(--control-height);
+  border: 0;
+  border-radius: var(--radius-button);
+  background: var(--board-raised);
+  color: var(--chalk);
+  transition:
+    background-color var(--motion-fast) var(--ease),
+    transform var(--motion-fast) var(--ease);
+}
+.explain-eye:hover,
+.explain-eye[aria-expanded="true"] {
+  background: var(--board-rule);
+}
+.explain-eye:active {
+  transform: scale(0.97);
+}
+.explain-eye:focus-visible {
+  outline-color: var(--chalk);
+}
+/* Floats over the code, like the explanation itself: the same surface and the same shadow. */
+.explain-howto-card {
+  position: absolute;
+  top: calc(100% + var(--space-2));
+  right: 0;
+  z-index: 7;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: min(var(--st-explain-width), calc(100vw - 2 * var(--space-4)));
+  padding: var(--space-4);
+  border: 1px solid var(--control);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 var(--space-3) var(--space-6) color-mix(in srgb, var(--text) 22%, transparent); /* taste-skill-ignore: it floats over the board */
+}
+.explain-howto-lead {
+  margin-top: var(--space-2);
+  font-size: var(--fs-read);
+  font-weight: 500;
+  line-height: 1.45;
+}
+.explain-howto-note {
+  color: var(--muted);
+  font-size: var(--fs-body);
+  line-height: 1.45;
+}
+
+/* The demo: a piece of board where a selection is made, Explain is pressed and the answer comes.
+   At rest (and under reduced motion) it shows the last step: the selection and its answer. */
+.explain-demo {
+  --demo-loop: 9s;
+  /* Three rounds, then it rests on the last step (the base styles), so nothing keeps moving beside the code. */
+  --demo-rounds: 3;
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-control);
+  background: var(--board);
+  color: var(--chalk);
+}
+.explain-demo-code {
+  margin: 0;
+  /* Room under the code, so the answer card keeps an inset at the foot too. */
+  padding: var(--space-3) var(--space-3) var(--space-5);
+  font-family: var(--font-code);
+  font-size: var(--fs-small);
+  line-height: 20px;
+  white-space: pre;
+}
+.explain-demo-code > span {
+  display: block;
+}
+.explain-demo-code b,
+.explain-demo-code i {
+  font-style: normal;
+  font-weight: 400;
+}
+.explain-demo-code .k {
+  color: var(--syntax-keyword);
+}
+.explain-demo-code .s {
+  color: var(--syntax-string);
+}
+.explain-demo-code .n {
+  color: var(--syntax-literal);
+}
+.explain-demo-sel {
+  position: relative;
+  z-index: 0;
+  display: inline-block;
+}
+.explain-demo-sel::before {
+  content: "";
+  position: absolute;
+  inset: 1px -1px;
+  z-index: -1;
+  border-radius: 2px;
+  background: rgb(var(--heat) / 0.3);
+  transform-origin: left center;
+}
+.explain-demo-chip {
+  position: absolute;
+  top: calc(100% + var(--space-1));
+  left: calc(100% - 28px);
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-button);
+  background: var(--chalk);
+  color: var(--board);
+  font-family: var(--font-ui);
+  font-size: var(--fs-small);
+  font-weight: 600;
+  line-height: 16px;
+  opacity: 0;
+}
+.explain-demo-cursor {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  z-index: 1;
+  fill: var(--surface);
+  stroke: var(--board);
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+  opacity: 0;
+}
+.explain-demo-answer {
+  position: absolute;
+  /* Line two's foot: the answer covers the code under the selection, as the real one does. */
+  top: 53px;
+  right: var(--space-3);
+  left: var(--space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--text);
+  font-size: var(--fs-body);
+  line-height: 1.4;
+}
+.explain-demo-answer code {
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-chip);
+  background: var(--board);
+  color: var(--chalk);
+  font-family: var(--font-code);
+  font-size: var(--fs-small);
+}
+.explain-demo-levels {
+  display: inline-flex;
+  align-self: flex-start;
+  gap: 2px;
+  padding: 2px;
+  border-radius: var(--radius-button);
+  background: var(--raised);
+  color: var(--muted);
+  font-size: var(--fs-small);
+  font-weight: 500;
+}
+.explain-demo-levels span {
+  padding: 1px var(--space-2);
+  border: 1px solid transparent;
+  border-radius: var(--radius-button);
+}
+.explain-demo-levels .on {
+  border-color: var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .explain-demo-sel::before {
+    animation: demo-select var(--demo-loop) var(--ease) var(--demo-rounds);
+  }
+  .explain-demo-cursor {
+    animation: demo-cursor var(--demo-loop) var(--ease) var(--demo-rounds);
+  }
+  .explain-demo-chip {
+    animation: demo-chip var(--demo-loop) var(--ease) var(--demo-rounds);
+  }
+  .explain-demo-answer {
+    animation: demo-answer var(--demo-loop) var(--ease) var(--demo-rounds);
+  }
+}
+/* 0–10% wait, 10–28% drag over the code, 28–36% move to Explain, 44% press, 52–58% the answer, 90–100% reset. */
+@keyframes demo-select {
+  0%,
+  10% {
+    opacity: 1;
+    transform: scaleX(0);
+  }
+  28%,
+  90% {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+  96%,
+  100% {
+    opacity: 0;
+    transform: scaleX(1);
+  }
+}
+/* Moves in the selection's own box: 100% across is the end of the selection, 100% down the line under it. */
+@keyframes demo-cursor {
+  0% {
+    opacity: 0;
+    left: 0;
+    top: 50%;
+  }
+  6%,
+  10% {
+    opacity: 1;
+    left: 0;
+    top: 50%;
+    transform: scale(1);
+  }
+  28% {
+    left: 100%;
+    top: 50%;
+  }
+  36%,
+  43% {
+    opacity: 1;
+    left: calc(100% - 6px);
+    top: calc(100% + 10px);
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(0.82);
+  }
+  48% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  54%,
+  100% {
+    opacity: 0;
+    left: calc(100% - 6px);
+    top: calc(100% + 10px);
+  }
+}
+@keyframes demo-chip {
+  0%,
+  29% {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  33%,
+  43% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  45% {
+    opacity: 1;
+    transform: scale(0.94);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  53%,
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+@keyframes demo-answer {
+  0%,
+  52% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  58%,
+  90% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  96%,
+  100% {
+    opacity: 0;
+    transform: translateY(0);
+  }
+}
+
+/* ---- wide screens: two panes ---------------------------------------------------------- */
+
+@media (min-width: 1100px) {
+  /* The strip and Back / Next share the top row; the task spans the width under them. */
+  .st-tasks {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "progress nav";
+    align-items: center;
+    column-gap: var(--space-5);
+  }
+  .st-progress {
+    grid-area: progress;
+  }
+  .st-nav {
+    grid-area: nav;
+    justify-content: flex-end;
+    padding-top: 0;
+    border-top: 0;
+  }
+  .st-tasks > :not(.st-progress, .st-nav) {
+    grid-column: 1 / -1;
+  }
+
+  /* Two panes of one height: on the left a tonal panel with what to do, the answer and the result; on the
+     right the board. The board fills the window under the strip row (scrolling inside when the code is long),
+     and the panel runs down to its bottom edge. The panel is the grid's own ::before, spanning the left
+     column, so no wrapper is needed around the head and the work. */
+  .st-split {
+    /* The window under the top bar, the page's top padding, the strip row and a bottom margin. */
+    --st-fill: calc(
+      100dvh - var(--topbar-offset, var(--topbar-height)) - var(--space-6) - var(--space-2) - var(--control-height) - var(--space-5) -
+        var(--space-6)
+    );
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+      "head board"
+      "work board";
+    align-items: stretch;
+    column-gap: var(--space-5);
+    min-height: var(--st-fill);
+  }
+  /* Live coding has no strip row above it. */
+  .st-coding.st-split {
+    --st-fill: calc(100dvh - var(--topbar-offset, var(--topbar-height)) - var(--space-6) - var(--space-2) - var(--space-6));
+  }
+  .st-split::before {
+    content: "";
+    grid-column: 1;
+    grid-row: 1 / 3;
+    border-radius: var(--radius-panel);
+    background: var(--panel);
+  }
+  .st-split > .st-head,
+  .st-split > .st-work {
+    position: relative;
+    --st-card: var(--surface);
+  }
+  .st-split > .st-head {
+    padding: var(--space-6) var(--space-6) 0;
+  }
+  .st-split > .st-work {
+    align-self: start;
+    padding: 0 var(--space-6) var(--space-6);
+  }
+  .st-board {
+    position: sticky;
+    top: calc(var(--topbar-offset, var(--topbar-height)) + var(--space-5));
+    align-self: start;
+    display: flex;
+    flex-direction: column;
+    height: var(--st-fill);
+    min-height: calc(var(--space-7) * 5);
+  }
+  .st-board > .explain-host {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+  }
+  .st-board .code-block,
+  .st-board .editor {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+  }
+  .st-board .gap-editor .cm-editor {
+    height: 100%;
+    max-height: none;
+  }
+  /* A task without code: one tonal panel, the question on the left and the answer on the right. */
+  .st-task:not(.st-split) {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-areas: "head work";
+    align-items: start;
+    column-gap: var(--space-6);
+    max-width: none;
+    padding: var(--space-6);
+    border-radius: var(--radius-panel);
+    background: var(--panel);
+    --st-card: var(--surface);
+  }
+}
+
+/* ---- phones ---------------------------------------------------------------------------- */
+
+@media (max-width: 640px) {
+  /* The strip takes its own row, so each cell is wide enough for a thumb. */
+  .st-strip {
+    flex-basis: 100%;
+  }
+  .gap-editor .cm-editor {
+    max-height: 60vh;
+  }
+}
+
+/* ---- shared, kept as they were -------------------------------------------------------------
+   RunResult's output also renders in the teacher's live coding and the lesson editor. */
+
+.run-error,
+.run-output {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--fs-body);
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-x: auto;
+}
+.run-error {
+  border-left: 3px solid var(--chalk);
+  font-weight: 500;
+}

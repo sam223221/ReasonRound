@@ -1,0 +1,58 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: aita
+    container_name: aita
+    restart: unless-stopped
+    # Loopback only. Put HTTPS in front before exposing it, and set
+    # LEAGUE_COOKIE_SECURE=1 there.
+    ports:
+      - "127.0.0.1:8084:8000"
+    environment:
+      LEAGUE_DB: /data/aita.sqlite3
+      # The one password the teacher logs in with. There is no default: compose stops without it.
+      LEAGUE_TEACHER_PASSWORD: ${LEAGUE_TEACHER_PASSWORD:?set a teacher password}
+      # Where students reach the app; the join link and QR code on the projector are built from it.
+      LEAGUE_PUBLIC_URL: ${LEAGUE_PUBLIC_URL:-http://127.0.0.1:8084}
+      # 1 behind HTTPS, so cookies are sent only over it.
+      LEAGUE_COOKIE_SECURE: ${LEAGUE_COOKIE_SECURE:-0}
+      # Whose X-Forwarded-For uvicorn trusts (the login limiter counts per client). A proxy on the host
+      # reaches this container from the Docker bridge gateway, not 127.0.0.1: set that address
+      # (docker network inspect <project>_default → Gateway), or "*", which is safe only because the
+      # port below is bound to 127.0.0.1. With the default, everyone counts as the proxy's one address.
+      FORWARDED_ALLOW_IPS: ${FORWARDED_ALLOW_IPS:-127.0.0.1}
+      # C# runs at once; more wait up to 20 s, then get "busy". Empty: the number of CPUs (at least 3).
+      LEAGUE_RUNNER_SLOTS: ${LEAGUE_RUNNER_SLOTS:-}
+      # ucloud | openrouter | claude | local | offline. Empty: UCloud when its token is set, else
+      # OpenRouter when its key is, else offline.
+      AI_PROVIDER: ${AI_PROVIDER:-}
+      AI_MODEL: ${AI_MODEL:-}
+      AI_LOCAL_URL: ${AI_LOCAL_URL:-http://127.0.0.1:8001/v1}
+      UCLOUD_INFERENCE_TOK: ${UCLOUD_INFERENCE_TOK:-}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+    # Student code runs inside this container (LEAGUE_RUNNER=local, not a sandbox: see the README),
+    # so at least cap what it can use. For real students, prefer the host with LEAGUE_RUNNER=docker.
+    # 2g, not 1g: converting a PowerPoint file runs LibreOffice next to the server and any C# runs.
+    mem_limit: 2g
+    pids_limit: 256
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    volumes:
+      - aita-data:/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8000/api/health').read()"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  aita-data:

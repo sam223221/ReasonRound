@@ -1,0 +1,428 @@
+/* Join, teacher login, the student's lobby, closed and thanks screens, and the student's survey.
+   Every value resolves to a token in tokens.css (see DESIGN.md). */
+
+/* ---- entry screens (join, teacher login) ------------------------------------- */
+
+/* Two halves on a wide screen: the form on the left, vertically centred on its own gutter; on the
+   right the board the projector shows, inset by the page margin, with the line the class writes in.
+   The board is the picture of the product. Below 1100px the form has the screen to itself. */
+.entry {
+  /* The strip of six slots, and the right edge the field, the consent line and the login form share:
+     6 slots of 64 + 5 gaps of 12 + 24 padding each side = 492. */
+  --entry-width: calc(6 * var(--space-7) + 5 * var(--space-3) + 2 * var(--space-5));
+  --entry-inset: var(--space-4);
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.entry-side {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 100vh;
+  padding: 0 clamp(var(--space-5), 7vw, 112px);
+}
+.entry-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: calc(var(--topbar-height) + var(--space-4));
+}
+.entry-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  width: 100%;
+  max-width: var(--entry-width);
+  /* The head's height again under the form, so the form sits on the screen's true middle. */
+  padding: var(--space-6) 0 calc(var(--topbar-height) + var(--space-4) + var(--space-6));
+}
+.entry-title {
+  margin-bottom: var(--space-6);
+  font-size: var(--fs-display);
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+}
+.entry-form {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-5);
+  width: 100%;
+}
+.entry-form-narrow {
+  max-width: var(--entry-width);
+}
+.entry-form .field {
+  align-self: stretch;
+}
+.entry-submit {
+  min-width: calc(2 * var(--space-7));
+}
+/* Why the student is back at the join screen ("This session has ended."): a status, ink behind a rule. */
+.entry-notice {
+  margin-bottom: var(--space-5);
+  padding-left: var(--space-3);
+  border-left: 2px solid var(--text);
+  font-weight: 500;
+}
+/* The only explanatory sentence a student reads, set as reading text on the field's right edge. */
+.entry-consent {
+  max-width: var(--entry-width);
+  margin-top: var(--space-6);
+  color: var(--muted);
+  line-height: 1.55;
+}
+
+/* The board half: full height, inset by the page margin, the code set at reading size in its middle. */
+.entry-board {
+  display: none;
+}
+@media (min-width: 1100px) {
+  .entry {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .entry-board {
+    position: sticky;
+    top: var(--entry-inset);
+    display: flex;
+    align-items: center;
+    height: calc(100vh - 2 * var(--entry-inset));
+    margin: var(--entry-inset) var(--entry-inset) var(--entry-inset) 0;
+    padding: var(--space-6) 0;
+    overflow: hidden;
+    border-radius: var(--radius-panel);
+    background: var(--board);
+  }
+}
+.entry-board-code.code-block {
+  width: 100%;
+  padding: 0 var(--space-6) 0 calc(var(--space-6) - var(--space-4));
+  background: transparent;
+  font-size: clamp(var(--fs-code), 1.25vw, 19px);
+  line-height: 1.7;
+  overflow: visible;
+}
+.entry-board-code .code-line {
+  min-height: 1.7em;
+}
+/* The line the class writes: a chalk-yellow band behind a chalk-yellow rule, with the cursor waiting at its end. */
+.entry-board-code .code-line[data-line="20"] {
+  margin: 0 calc(-1 * var(--space-6)) 0 calc(var(--space-4) - var(--space-6));
+  padding-left: calc(var(--space-6) - var(--space-4) - 2px);
+  border-left: 2px solid var(--gap-chalk);
+  background: rgb(var(--heat) / 0.16);
+}
+.entry-board-code .code-line[data-line="20"] .code-gutter {
+  color: var(--gap-chalk);
+}
+.entry-board-code .code-line[data-line="20"] code::after {
+  content: "";
+  display: inline-block;
+  width: 2px;
+  height: 1.15em;
+  margin-left: 2px;
+  vertical-align: -0.2em;
+  background: var(--chalk);
+  animation: entry-caret 1.1s steps(1) infinite;
+}
+@keyframes entry-caret {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* The join code, written on a strip of board like the code on the projector. The slot the next
+   character goes in is underlined in chalk yellow, the colour of the line the class writes in. */
+.entry-slots {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, var(--space-7)));
+  gap: var(--space-3);
+  max-width: var(--entry-width);
+  padding: var(--space-4) var(--space-5) var(--space-5);
+  border-radius: var(--radius-card);
+  background: var(--board);
+  color: var(--chalk);
+}
+.entry-slots:focus-within,
+.entry-slots[data-invalid] {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+.entry-slot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  height: calc(var(--fs-slot) * 1.4);
+  padding-bottom: var(--space-2);
+  border-bottom: 2px solid var(--chalk-muted);
+  font-family: var(--font-code);
+  font-size: var(--fs-slot);
+  font-weight: 600;
+  line-height: 1;
+}
+/* A written character brightens its line; the next one waits in chalk yellow while the field has the focus. */
+.entry-slot:not(:empty) {
+  border-bottom-color: var(--chalk);
+}
+.entry-slots:focus-within .entry-slot-next {
+  border-bottom: 4px solid var(--gap-chalk);
+}
+.entry-slots input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  /* 16px or more, or iOS zooms the page when the field takes the focus. */
+  font-size: var(--fs-read);
+  cursor: text;
+}
+
+/* Login: the password and its Show button share one row. */
+.entry-secret {
+  display: flex;
+  gap: var(--space-2);
+}
+.entry-secret .input {
+  flex: 1;
+  min-width: 0;
+}
+.entry-reveal {
+  flex: none;
+  min-height: calc(var(--control-height) + 4px);
+  min-width: calc(var(--space-7) + var(--space-1));
+}
+
+/* ---- statements: lobby, closed, thanks --------------------------------------------- */
+
+/* One statement on a tonal panel that fills the student's first screen: the name or the fact at
+   display size, its one line under it. Composed in the middle of the column, never stranded at the top. */
+.entry-statement {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-4);
+  min-height: min(480px, calc(100vh - var(--topbar-height) - 2 * var(--space-6) - var(--space-7)));
+  padding: var(--space-7) clamp(var(--space-5), 6vw, var(--space-7) + var(--space-5));
+  border-radius: var(--radius-panel);
+  background: var(--panel);
+}
+.entry-statement-title {
+  max-width: 18ch;
+  font-size: var(--fs-display);
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+}
+.entry-statement-line {
+  max-width: var(--measure);
+  font-size: var(--fs-lead);
+  line-height: 1.45;
+  color: var(--muted);
+}
+.entry-statement-line strong {
+  font-weight: 600;
+  color: var(--text);
+}
+
+/* ---- survey --------------------------------------------------------------------- */
+
+/* Three questions about the lecture and a comment, in one panel; Send under it. */
+.entry-survey {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+.entry-survey-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  padding: calc(var(--pad) + var(--space-2)) var(--pad);
+}
+
+.scale.entry-scale,
+.choices.entry-choices {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.entry-scale > legend,
+.entry-choices > legend {
+  padding: 0;
+  margin-bottom: var(--space-2);
+}
+.entry-scale-points,
+.entry-scale-ends {
+  width: 100%;
+  max-width: calc(5 * var(--space-7) + 4 * var(--space-2));
+}
+.entry-scale-points {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+.entry-scale-ends {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-size: var(--fs-body);
+  color: var(--muted);
+  white-space: nowrap;
+}
+/* One point of the scale: a white square with a control edge; the chosen one is filled with ink. */
+.scale-point {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--control-height);
+  border: 1px solid var(--control);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  font-family: var(--font-display-num);
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color var(--motion-fast) var(--ease),
+    border-color var(--motion-fast) var(--ease),
+    color var(--motion-fast) var(--ease);
+}
+.scale-point:hover {
+  border-color: var(--text);
+}
+.scale-point input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.scale-point.on {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--on-primary);
+}
+.scale-point:has(input:focus-visible) {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+/* Unanswered after Send: every point takes the ink edge, and "Pick one." sits under them. */
+.entry-scale[aria-invalid="true"] .scale-point {
+  border: 2px solid var(--text);
+}
+
+/* The switch question: the options in a row that wraps, each as wide as its words. */
+.entry-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.entry-comment {
+  max-width: var(--measure);
+}
+.entry-survey-send {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+/* A tablet is touched, not clicked: the points keep a thumb's size where the app's controls are 36px. */
+@media (pointer: coarse) and (min-width: 641px) {
+  .scale-point {
+    height: calc(var(--control-height) + var(--space-2));
+  }
+}
+
+@media (max-width: 640px) {
+  .entry-side {
+    padding: 0 var(--space-4);
+  }
+  .entry-head {
+    min-height: var(--topbar-height);
+  }
+  /* A phone opens its keyboard under the field: the form sits high, not in the middle. */
+  .entry-main {
+    justify-content: flex-start;
+    align-items: stretch;
+    padding-top: var(--space-6);
+    padding-bottom: var(--space-6);
+  }
+  .entry-statement {
+    min-height: min(440px, calc(100vh - var(--topbar-height) - var(--space-7) - var(--space-6)));
+    padding: var(--space-6) var(--space-5);
+  }
+  .entry-form {
+    align-items: stretch;
+  }
+  .entry-slots {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: var(--space-2);
+    padding: var(--space-3) var(--space-4) var(--space-4);
+  }
+  .entry-survey-send {
+    align-items: stretch;
+  }
+  .entry-options {
+    flex-direction: column;
+  }
+}
+
+/* The survey's option and scale parts (moved from student.css, which no longer uses them). */
+.choices,
+.scale {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.option {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  min-height: var(--control-height);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--control);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  cursor: pointer;
+  transition: border-color var(--motion-fast) var(--ease);
+}
+.option:hover {
+  border-color: var(--text);
+}
+/* Chosen: the edge thickens to 2px of ink; the padding gives back the extra pixel so nothing moves. */
+.option.on {
+  border: 2px solid var(--text);
+  padding: calc(var(--space-3) - 1px) calc(var(--space-4) - 1px);
+}
+.option input {
+  margin: 4px 0 0;
+  accent-color: var(--text);
+  flex: none;
+}
+.option:has(input:focus-visible) {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+.option-text {
+  font-weight: 500;
+}
+.choices[aria-invalid="true"] .option {
+  border-color: var(--text);
+}

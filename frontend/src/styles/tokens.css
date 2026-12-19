@@ -1,0 +1,147 @@
+/* Tokens from DESIGN.md. Change a value there first, then here.
+   Every colour, font, size, gap and radius in the stylesheets resolves to one of these. */
+:root {
+  /* The room: a white page; blocks are tonal panels one step toward the board's green, with no border.
+     White is kept for what you type into and for a card that sits inside a panel. */
+  --ground: #ffffff;
+  --surface: #ffffff;
+  --panel: #f4f6f3;
+  /* One tone step past the panel: secondary buttons, hover, the segmented track, a selected row. */
+  --raised: #e8ece7;
+  --raised-hover: #dde2dc;
+  /* Card and panel edges on the ground; row rules inside a white surface are one step lighter. */
+  --border: #e3e7e2;
+  --rule: #e3e7e2;
+  /* Borders of inputs, the switch and outlined controls: 3.3:1 on white, so a field reads as a field. */
+  --control: #8a8f8b;
+
+  --text: #141a17;
+  /* 5.5:1 on the ground, 6.0:1 on white, 4.9:1 on --raised. */
+  --muted: #5c625e;
+
+  /* The one filled button on a screen is written on the board. */
+  --primary: var(--board);
+  --on-primary: #ffffff;
+  --primary-hover: #33443d;
+
+  /* The one data hue: the screen's main data element only (done tasks, the class's answers, the current condition). */
+  --data: #1b6e66;
+  --data-pale: #dcece9;
+
+  /* The signal: live now, needs you. Nothing else is red. */
+  --signal: #c4242a;
+  --signal-deep: #a51d22;
+  --signal-pale: #fbe9e9;
+  --on-signal: #ffffff;
+  --signal-chalk: #e07a72;
+  /* Behind a dialog: the ink at 45%. */
+  --scrim: rgb(14 19 16 / 0.45);
+
+  /* Status only, never decoration. Errors are ink, not red (see DESIGN.md). */
+  --positive: #2e7d32;
+  --warning: #92400e;
+  --pill-positive-bg: #dcf3e1;
+  --pill-positive-ink: #0f3d18;
+  --pill-warning-bg: #fdf3dc;
+  --pill-warning-ink: #6f3409;
+  --pill-neutral-bg: #e8ece7;
+  --pill-neutral-ink: #2c312e;
+
+  /* The board: where code is written, and all of the projector. Chalkboard green, not slate. */
+  --board: #1f2b27;
+  --board-raised: #2a3833;
+  --board-rule: #3b4a44;
+  --chalk: #e8e4d8;
+  --chalk-muted: #94a39c;
+
+  /* Syntax, on the board only. Chalk colours; none is red, so red keeps its meaning in code. */
+  --syntax-keyword: #e5c877;
+  --syntax-type: #9cc4e4;
+  --syntax-string: #a8d39b;
+  --syntax-literal: #ebb08a;
+  --syntax-comment: #94a39c;
+  /* The gap the class writes in, and heat washes on the board: chalk yellow as r g b for rgb(var(--heat) / alpha). */
+  --heat: 229 200 119;
+  --gap-chalk: #e5c877;
+
+  /* Atkinson with an open zero: its own zero is slashed, which a Danish student reads as the letter Ø
+     ("asked 2Ø times"). Join codes never contain 0 or O, so nothing in the UI needs the slash; code keeps
+     JetBrains Mono's own zero. */
+  --font-ui: "AITA Display Zero", "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --font-code: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  /* Kept as a name for figures; the same face as the UI now. */
+  --font-display-num: var(--font-ui);
+
+  /* App type: the chrome is deliberately low-contrast; the contrast lives in the board and the figures. */
+  --fs-small: 12px;
+  --fs-body: 14px;
+  /* The teacher's running text: one step above the labels. */
+  --fs-ui: 15px;
+  /* What a student reads: task prompts' body, options, messages. */
+  --fs-read: 16px;
+  --fs-section: 16px;
+  /* A student's question or task prompt. */
+  --fs-lead: 19px;
+  --fs-title: 36px;
+  --fs-kpi: 32px;
+  /* Entry screens only (join, login): the one place a title is set larger than the app's 24px. */
+  --fs-display: 48px;
+  --fs-code: 15px;
+  --fs-slot: 44px;
+  /* The projector, read from the back of a lecture hall. */
+  --fs-projector-code: 24px;
+  --fs-projector-title: 40px;
+  --fs-projector-huge: clamp(72px, 9vw, 200px);
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 40px;
+  --space-7: 64px;
+  /* One gap between cards and panels, horizontally and vertically. */
+  --gap: 16px;
+  /* Inside a card or panel. */
+  --pad: 24px;
+
+  /* Small chips: inline code, the join chip, a count. */
+  --radius-chip: 6px;
+  /* Buttons, pills and the segmented control are fully round, decided once. */
+  --radius-button: 999px;
+  /* Fields and the boxes a student picks (options, scale points). */
+  --radius-control: 10px;
+  /* The board, tiles, code strips, a card inside a panel. */
+  --radius-card: 14px;
+  /* Tonal panels and the dialog: the largest corner, for the largest thing. */
+  --radius-panel: 20px;
+  --control-height: 38px;
+  --row-height: 44px;
+  --topbar-height: 56px;
+  --page-width: 1200px;
+  --page-width-student: 960px;
+  /* The teacher's live session: tiles and queues side by side. */
+  --page-width-wide: 1440px;
+  --measure: 62ch;
+
+  --motion-fast: 120ms;
+  --motion: 180ms;
+  --ease: cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+
+@media (max-width: 640px) {
+  :root {
+    /* Thumbs, not a mouse: students join from the QR code on their phones. */
+    --control-height: 44px;
+    --fs-display: 34px;
+    --fs-title: 28px;
+    --fs-slot: 32px;
+  }
+}
+
+/* Touch tablets too: a coarse pointer gets thumb-sized controls whatever the width. */
+@media (pointer: coarse) {
+  :root {
+    --control-height: 44px;
+  }
+}
